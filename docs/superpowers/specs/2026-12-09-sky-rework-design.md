@@ -11,6 +11,7 @@ New Tab Homie replaces Chrome's new tab page. It feels very basic, and some user
 - Weather is never a blank space.
 - A new visual design: a sky that follows the time of day and weather, with the sun or moon on an arc.
 - A new settings panel.
+- Recent searches: reuse one of the last 5 from the search bar.
 - Fix the bugs, accessibility gaps, tests and build problems listed under "Fixes included".
 - Existing users keep their saved settings.
 
@@ -133,6 +134,24 @@ With no forecast, the sky and arc assume 6:00 to 18:00 and hide the sunrise and 
 
 [Open-Meteo geocoding](https://open-meteo.com/en/docs/geocoding-api), from two characters, with requests delayed while typing. Results show city, region and country. No results and failed searches each say so.
 
+## Recent searches
+
+```
+   [ Search the web                        ]
+   | weather radar                       x |
+   | banana bread recipe                 x |
+   | flights to manila                   x |
+```
+
+- The last 5 searches made from this page's search bar, newest first. Searches typed in Chrome's address bar are not included, because reading browser history needs a new permission.
+- Repeating a search moves it to the top instead of adding a copy (ignoring case and surrounding spaces).
+- The list opens when the user clicks the search box, types, or presses the down arrow. It does not open from the automatic focus on page load, so past searches are not on show in every new tab.
+- Typing filters the list. With no matches, no list is shown.
+- Arrow keys move through it, Enter runs the highlighted search, Escape closes it. Selecting an entry runs it immediately.
+- Each entry has a remove button, also reachable by keyboard (Delete on the highlighted entry).
+- Saved on this computer only, and synced to other open tabs. It is saved before the page navigates away.
+- Turning the search bar off hides the history but keeps it.
+
 ## Settings panel
 
 A panel from the right, opened by a gear button.
@@ -143,6 +162,7 @@ A panel from the right, opened by a gear button.
 - Temperature: °C / °F (default °F, as today)
 - Clock: 12-hour / 24-hour (default 24-hour, as today)
 - Search bar (switch)
+- Clear search history (button, disabled when there is none)
 - Quote (switch)
 - Credit line: weather by Open-Meteo, place names from GeoNames
 
@@ -157,6 +177,7 @@ The dark mode switch is removed because the sky already follows the time of day.
 | `username`, `useCelsius`, `twelveHourMode`, `enableSearch`, `enableQuote` | Kept, same names and formats |
 | `user_coords` | Read once as the saved position |
 | `darkToggled`, `location_cache_*` | Deleted |
+| Search history (new key) | Starts empty |
 
 Unreadable stored values fall back to defaults instead of crashing the page.
 
@@ -195,6 +216,7 @@ Vitest and Testing Library, testing what the user sees. At minimum:
 - Sun position and sky selection at the boundaries, at night, and in a different time zone.
 - Settings migration, unreadable values and cross-tab sync.
 - The panel's keyboard behaviour.
+- Recent searches: the limit of 5, repeats, removing, clearing and keyboard use.
 
 Finish by loading the built `dist/` as an unpacked extension in Chrome and checking it by hand, including with the operating system's location services off.
 
