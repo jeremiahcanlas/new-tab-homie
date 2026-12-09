@@ -8,4 +8,10 @@ export const COPY = {
     retry: "Try again",
     feelsLike: "feels like",
   },
+  search: {
+    label: "Search the web",
+    submit: "Search",
+    recent: "Recent searches",
+    remove: (query: string) => `Remove ${query}`,
+  },
 };
