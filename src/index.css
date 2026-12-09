@@ -2,6 +2,28 @@
 @import "tailwindcss";
 
 :root {
+  /* Sky gradients, top to bottom. White text must stay readable on each stop (sky/contrast.test.ts). */
+  --sky-night-1: #070b1d;
+  --sky-night-2: #151d3d;
+  --sky-night-3: #2b335a;
+  --sky-dawn-1: #323d68;
+  --sky-dawn-2: #6c4f78;
+  --sky-dawn-3: #94574d;
+  --sky-day-1: #134a86;
+  --sky-day-2: #1f629e;
+  --sky-day-3: #2d6e9c;
+  --sky-dusk-1: #1f2a52;
+  --sky-dusk-2: #55527f;
+  --sky-dusk-3: #94574d;
+  --sky-grey-day-1: #2e3a46;
+  --sky-grey-day-2: #46545f;
+  --sky-grey-day-3: #5a6873;
+  --sky-grey-night-1: #10151c;
+  --sky-grey-night-2: #222b35;
+  --sky-grey-night-3: #36414c;
+}
+
+:root {
   font-family: "Montserrat", sans-serif;
   line-height: 1.5;
   font-weight: 400;
