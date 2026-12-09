@@ -84,24 +84,27 @@
   }
 
   .page {
-    @apply mx-auto flex min-h-full w-full max-w-5xl flex-col items-center gap-6 px-4 py-4 text-center;
+    @apply mx-auto flex min-h-full w-full max-w-5xl flex-col items-center gap-4 px-4 py-4 text-center;
   }
 
   .arc-stage {
     @apply my-auto w-full;
   }
 
-  /* The arc sits behind the clock and takes its size from the width. */
+  /*
+   * On wide windows the arc sits behind the clock and takes its size from the width.
+   * A narrow window makes it too small to surround the text, so it goes underneath.
+   */
   .arc-sky {
     @apply relative flex flex-col justify-end;
   }
 
   .arc-sky svg.arc {
-    @apply pointer-events-none absolute inset-x-0 bottom-0 w-full;
+    @apply pointer-events-none order-last w-full sm:absolute sm:inset-x-0 sm:bottom-0;
   }
 
   .arc-content {
-    @apply relative flex flex-col items-center gap-1 pt-16 pb-6 sm:pb-10;
+    @apply relative flex flex-col items-center gap-1 sm:pt-16 sm:pb-10;
     text-shadow: 0 1px 12px rgb(0 0 0 / 0.35);
   }
 
@@ -110,7 +113,7 @@
   }
 
   .clock {
-    @apply text-[clamp(4.5rem,18vw,10rem)] leading-none font-extralight tracking-tight tabular-nums;
+    @apply text-[clamp(4.5rem,min(18vw,22vh),10rem)] leading-none font-extralight tracking-tight tabular-nums;
   }
 
   .weather-line {

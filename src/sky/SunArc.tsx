@@ -3,8 +3,8 @@ import { COPY } from "../config/copy";
 import { formatTime } from "../lib/time";
 import type { Daylight } from "./daylight";
 
-// A cubic curve in SVG units: both ends sit on the horizon.
-const ARC = { start: [14, 60], control1: [40, 0], control2: [120, 0], end: [146, 60] } as const;
+// A cubic curve in SVG units: both ends sit on the horizon (y = 60) and the top clears the greeting.
+const ARC = { start: [14, 60], control1: [40, -20], control2: [120, -20], end: [146, 60] } as const;
 const ARC_PATH = `M${ARC.start} C${ARC.control1} ${ARC.control2} ${ARC.end}`;
 
 const pointOnArc = (t: number) => {
@@ -46,7 +46,7 @@ export function SunArc({ daylight, timeZone, twelveHour, children }: SunArcProps
   return (
     <div className="arc-stage">
       <div className="arc-sky">
-        <svg className="arc" viewBox="0 0 160 62" aria-hidden="true">
+        <svg className="arc" viewBox="0 -6 160 68" aria-hidden="true">
           <path d={ARC_PATH} fill="none" stroke="white" strokeOpacity="0.35" strokeWidth="0.3" strokeDasharray="0.8 1.2" />
           <line x1="2" x2="158" y1="60" y2="60" stroke="white" strokeOpacity="0.4" strokeWidth="0.2" />
           <SunOrMoon isDaytime={isDaytime} progress={progress} />
