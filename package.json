@@ -13,7 +13,7 @@
     "test:ui": "vitest --ui",
     "test:coverage": "vitest --coverage",
     "sync-version": "node sync-version.js",
-    "version": "npm run sync-version"
+    "version": "npm run sync-version && git add public/manifest.json"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^5.3.1",

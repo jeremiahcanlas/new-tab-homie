@@ -70,6 +70,22 @@ describe("WeatherLine", () => {
     expect(buttonNames()).toEqual(["Try again"]);
   });
 
+  it("announces changes to the weather, but not the ticking age", () => {
+    const { container } = show({ ...ready, staleSince: Date.now() - 4 * 60_000 });
+    const liveRegion = container.querySelector("[aria-live]");
+    expect(liveRegion).toHaveTextContent("3° light snow");
+    expect(liveRegion).not.toHaveTextContent("ago");
+  });
+
+  it("keeps one live region as the state changes, so updates are announced", () => {
+    const props = { useCelsius: true, onRetry: vi.fn(), onSetCity: vi.fn() };
+    const { container, rerender } = render(<WeatherLine state={{ status: "finding" }} {...props} />);
+    const liveRegion = container.querySelector("[aria-live]");
+    rerender(<WeatherLine state={ready} {...props} />);
+    expect(container.querySelector("[aria-live]")).toBe(liveRegion);
+    expect(liveRegion).toHaveTextContent("Toronto");
+  });
+
   it("never shows a negative zero", () => {
     expect(Object.is(toDisplayTemperature(-0.2, true), 0)).toBe(true);
   });

@@ -17,6 +17,15 @@ const readOldCoordinates = () => {
   }
 };
 
+const listKeys = (): string[] => {
+  try {
+    return Object.keys(localStorage);
+  } catch {
+    // Blocked storage must not stop the page from loading.
+    return [];
+  }
+};
+
 /** Carries data over from version 0.14 and removes what is no longer used. Safe to repeat. */
 export function migrateStorage(): void {
   const oldCoordinates = readOldCoordinates();
@@ -24,6 +33,6 @@ export function migrateStorage(): void {
     writeEntry(savedPosition, { ...oldCoordinates, savedAt: 0 });
   }
 
-  const staleKeys = Object.keys(localStorage).filter((key) => key.startsWith(OLD_LOCATION_CACHE_PREFIX));
+  const staleKeys = listKeys().filter((key) => key.startsWith(OLD_LOCATION_CACHE_PREFIX));
   [OLD_COORDINATES_KEY, OLD_DARK_MODE_KEY, ...staleKeys].forEach(removeKey);
 }

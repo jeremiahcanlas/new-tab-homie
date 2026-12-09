@@ -41,6 +41,10 @@ export const COPY = {
     openMeteo: { name: "Open-Meteo", url: "https://open-meteo.com/" },
     geoNames: { name: "GeoNames", url: "https://www.geonames.org/" },
   },
+  age: {
+    justNow: "just now",
+    ago: (count: number, unit: "minute" | "hour" | "day") => `${count} ${unit}${count === 1 ? "" : "s"} ago`,
+  },
   sky: {
     sunrise: "Sunrise",
     sunset: "Sunset",

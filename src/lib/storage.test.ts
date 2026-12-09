@@ -47,6 +47,21 @@ describe("storage", () => {
     expect(result.current[0]).toBe("");
   });
 
+  it("does not stop the page loading when storage is blocked", () => {
+    const original = Object.getOwnPropertyDescriptor(window, "localStorage");
+    Object.defineProperty(window, "localStorage", {
+      configurable: true,
+      get: () => {
+        throw new DOMException("blocked", "SecurityError");
+      },
+    });
+    try {
+      expect(() => migrateStorage()).not.toThrow();
+    } finally {
+      if (original) Object.defineProperty(window, "localStorage", original);
+    }
+  });
+
   it("migrates old keys once and keeps settings", () => {
     localStorage.setItem("user_coords", '{"lat":43.65,"lon":-79.38}');
     localStorage.setItem("darkToggled", "true");

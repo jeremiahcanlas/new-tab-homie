@@ -56,22 +56,43 @@ describe("fetchForecast", () => {
     await expect(fetchForecast(toronto)).rejects.toThrow();
   });
 
-  it("gives up on a hanging request", async () => {
-    const timeout = new AbortController();
-    vi.spyOn(AbortSignal, "timeout").mockReturnValue(timeout.signal);
+  const hangingFetch = () =>
     vi.stubGlobal(
       "fetch",
       vi.fn(
         (_url: string, init: RequestInit) =>
           new Promise((_resolve, reject) => {
-            init.signal?.addEventListener("abort", () => reject(new DOMException("timeout", "TimeoutError")));
+            init.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")));
           })
       )
     );
-    const request = fetchForecast(toronto);
-    timeout.abort();
-    await expect(request).rejects.toThrow("timeout");
-    expect(AbortSignal.timeout).toHaveBeenCalledWith(10_000);
+
+  it("gives up on a hanging request after ten seconds", async () => {
+    vi.useFakeTimers();
+    hangingFetch();
+    const request = expect(fetchForecast(toronto)).rejects.toThrow("aborted");
+    await vi.advanceTimersByTimeAsync(10_000);
+    await request;
+    vi.useRealTimers();
+  });
+
+  it("stops when the caller cancels", async () => {
+    hangingFetch();
+    const caller = new AbortController();
+    const request = fetchForecast(toronto, caller.signal);
+    caller.abort();
+    await expect(request).rejects.toThrow("aborted");
+  });
+
+  it("works in Chrome older than 116, which has no AbortSignal.any", async () => {
+    const { any } = AbortSignal;
+    Reflect.deleteProperty(AbortSignal, "any");
+    stubFetch(Response.json(body));
+    try {
+      await expect(fetchForecast(toronto, new AbortController().signal)).resolves.toMatchObject({ temperatureC: 4.1 });
+    } finally {
+      AbortSignal.any = any;
+    }
   });
 });
 

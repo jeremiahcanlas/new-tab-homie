@@ -92,7 +92,9 @@ export function useWeather(): { state: WeatherState; retry: () => void } {
     if (!placeKey) return;
 
     const known = newestFor(placeKey, [readEntry(savedForecast)]);
-    if (known && Date.now() - known.fetchedAt < FORECAST_FRESH_MS) return;
+    // A negative age means the clock was ahead when this was saved, so fetch again.
+    const age = known ? Date.now() - known.fetchedAt : undefined;
+    if (age !== undefined && age >= 0 && age < FORECAST_FRESH_MS) return;
 
     const controller = new AbortController();
     const place = fromPlaceKey(placeKey);

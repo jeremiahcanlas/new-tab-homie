@@ -7,13 +7,23 @@ const REQUEST_TIMEOUT_MS = 10_000;
 const MAX_CITY_RESULTS = 5;
 const MS_PER_SECOND = 1_000;
 
+// One controller for both the time limit and the caller's cancel. AbortSignal.any
+// would be shorter, but it needs Chrome 116.
 const getJson = async (baseUrl: string, params: Record<string, string>, signal?: AbortSignal): Promise<unknown> => {
-  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
-  const response = await fetch(`${baseUrl}?${new URLSearchParams(params)}`, {
-    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
-  });
-  if (!response.ok) throw new Error(`Open-Meteo request failed: ${response.status}`);
-  return response.json();
+  signal?.throwIfAborted();
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  const timer = setTimeout(abort, REQUEST_TIMEOUT_MS);
+  signal?.addEventListener("abort", abort);
+
+  try {
+    const response = await fetch(`${baseUrl}?${new URLSearchParams(params)}`, { signal: controller.signal });
+    if (!response.ok) throw new Error(`Open-Meteo request failed: ${response.status}`);
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", abort);
+  }
 };
 
 const toForecast = (body: unknown): Forecast => {

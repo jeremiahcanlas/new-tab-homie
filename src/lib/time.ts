@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { COPY } from "../config/copy";
 
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
@@ -33,11 +34,10 @@ export function formatDate(date: Date): string {
   return date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
 }
 
-const plural = (count: number, unit: string) => `${count} ${unit}${count === 1 ? "" : "s"} ago`;
-
 export function formatAge(ms: number): string {
-  if (ms < MINUTE_MS) return "just now";
-  if (ms < HOUR_MS) return plural(Math.floor(ms / MINUTE_MS), "minute");
-  if (ms < DAY_MS) return plural(Math.floor(ms / HOUR_MS), "hour");
-  return plural(Math.floor(ms / DAY_MS), "day");
+  const { justNow, ago } = COPY.age;
+  if (ms < MINUTE_MS) return justNow;
+  if (ms < HOUR_MS) return ago(Math.floor(ms / MINUTE_MS), "minute");
+  if (ms < DAY_MS) return ago(Math.floor(ms / HOUR_MS), "hour");
+  return ago(Math.floor(ms / DAY_MS), "day");
 }

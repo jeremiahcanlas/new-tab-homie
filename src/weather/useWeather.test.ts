@@ -92,6 +92,13 @@ describe("useWeather", () => {
     await waitFor(() => expect(result.current.state).toMatchObject({ forecast: { temperatureC: 3 } }));
   });
 
+  it("refreshes a forecast dated in the future after a clock correction", async () => {
+    writeEntry(chosenCity, toronto);
+    writeEntry(savedForecast, saved(toronto, 7, -24 * 60 * MINUTE));
+    const { result } = renderHook(() => useWeather());
+    await waitFor(() => expect(result.current.state).toMatchObject({ forecast: { temperatureC: 3 } }));
+  });
+
   it("marks the saved forecast stale when refreshing fails", async () => {
     const old = saved(toronto, 7, 20 * MINUTE);
     writeEntry(chosenCity, toronto);

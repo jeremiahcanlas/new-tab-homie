@@ -1,6 +1,5 @@
 import { Cloud, CloudFog, CloudLightning, CloudMoon, CloudRain, CloudSnow, CloudSun, Moon, Sun } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
 import { COPY } from "../config/copy";
 import { formatAge, useNow } from "../lib/time";
 import { describeWeather, getWeatherKind } from "./kind";
@@ -21,39 +20,28 @@ const DAY_ICONS: Record<WeatherKind, LucideIcon> = {
 };
 const NIGHT_ICONS: Record<WeatherKind, LucideIcon> = { ...DAY_ICONS, clear: Moon, partly: CloudMoon };
 
-const Message = ({ text, children }: { text: string; children?: ReactNode }) => (
-  <>
-    <span>{text}</span>
-    {children}
-  </>
-);
-
-const Forecast = ({ state, useCelsius, retryButton }: { state: ReadyState; useCelsius: boolean; retryButton: ReactNode }) => {
-  // Re-renders each minute so the age below stays current. The age itself uses the
-  // exact time, because useNow rounds down to the minute.
-  useNow();
-  const { forecast, cityName, staleSince } = state;
+const describeForecast = ({ forecast, cityName }: ReadyState, useCelsius: boolean) => {
   const temperature = toDisplayTemperature(forecast.temperatureC, useCelsius);
   const feelsLike = toDisplayTemperature(forecast.feelsLikeC, useCelsius);
-  const description = describeWeather(forecast.weatherCode);
-  const Icon = (forecast.isDay ? DAY_ICONS : NIGHT_ICONS)[getWeatherKind(forecast.weatherCode)];
-
-  const line = [
-    [`${temperature}°`, description].filter(Boolean).join(" "),
+  return [
+    [`${temperature}°`, describeWeather(forecast.weatherCode)].filter(Boolean).join(" "),
     feelsLike === temperature ? undefined : `${COPY.weather.feelsLike} ${feelsLike}°`,
     cityName,
-    staleSince === undefined ? undefined : formatAge(Date.now() - staleSince),
   ]
     .filter(Boolean)
     .join(", ");
+};
 
-  return (
-    <>
-      <Icon aria-hidden="true" className="size-5 shrink-0" />
-      <span>{line}</span>
-      {staleSince !== undefined && retryButton}
-    </>
-  );
+const WeatherIcon = ({ forecast }: { forecast: ReadyState["forecast"] }) => {
+  const Icon = (forecast.isDay ? DAY_ICONS : NIGHT_ICONS)[getWeatherKind(forecast.weatherCode)];
+  return <Icon aria-hidden="true" className="size-5 shrink-0" />;
+};
+
+const Age = ({ since }: { since: number }) => {
+  // Re-renders each minute so the age stays current. The age itself uses the
+  // exact time, because useNow rounds down to the minute.
+  useNow();
+  return <span>, {formatAge(Date.now() - since)}</span>;
 };
 
 type WeatherLineProps = {
@@ -63,36 +51,37 @@ type WeatherLineProps = {
   onSetCity: () => void;
 };
 
-export function WeatherLine({ state, useCelsius, onRetry, onSetCity }: WeatherLineProps) {
-  const retryButton = (
-    <button type="button" className="chip-button" onClick={onRetry}>
-      {COPY.weather.retry}
-    </button>
-  );
-  const setCityButton = (
-    <button type="button" className="chip-button" onClick={onSetCity}>
-      {COPY.weather.setCity}
-    </button>
-  );
+const MESSAGES: Record<Exclude<WeatherState["status"], "ready">, string> = {
+  finding: COPY.weather.finding,
+  "no-position": COPY.weather.noPosition,
+  "no-location-chosen": COPY.weather.noLocationChosen,
+  failed: COPY.weather.failed,
+};
 
-  const content: Record<Exclude<WeatherState["status"], "ready">, ReactNode> = {
-    finding: <Message text={COPY.weather.finding} />,
-    "no-position": (
-      <Message text={COPY.weather.noPosition}>
-        {setCityButton}
-        {retryButton}
-      </Message>
-    ),
-    "no-location-chosen": <Message text={COPY.weather.noLocationChosen}>{setCityButton}</Message>,
-    failed: <Message text={COPY.weather.failed}>{retryButton}</Message>,
-  };
+export function WeatherLine({ state, useCelsius, onRetry, onSetCity }: WeatherLineProps) {
+  const staleSince = state.status === "ready" ? state.staleSince : undefined;
+  const canSetCity = state.status === "no-position" || state.status === "no-location-chosen";
+  const canRetry = state.status === "no-position" || state.status === "failed" || staleSince !== undefined;
 
   return (
-    <div aria-live="polite" className="weather-line">
-      {state.status === "ready" ? (
-        <Forecast state={state} useCelsius={useCelsius} retryButton={retryButton} />
-      ) : (
-        content[state.status]
+    <div className="weather-line">
+      {state.status === "ready" && <WeatherIcon forecast={state.forecast} />}
+      <span>
+        {/* The age sits outside the live region, or it would be re-announced every minute. */}
+        <span aria-live="polite">
+          {state.status === "ready" ? describeForecast(state, useCelsius) : MESSAGES[state.status]}
+        </span>
+        {staleSince !== undefined && <Age since={staleSince} />}
+      </span>
+      {canSetCity && (
+        <button type="button" className="chip-button" onClick={onSetCity}>
+          {COPY.weather.setCity}
+        </button>
+      )}
+      {canRetry && (
+        <button type="button" className="chip-button" onClick={onRetry}>
+          {COPY.weather.retry}
+        </button>
       )}
     </div>
   );
