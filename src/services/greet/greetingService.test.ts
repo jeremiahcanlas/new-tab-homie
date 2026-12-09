@@ -39,7 +39,9 @@ describe("greetService", () => {
   const mockCurrentHour = (hour: number) => {
     const mockDate = new Date();
     mockDate.getHours = vi.fn().mockReturnValue(hour);
-    global.Date = vi.fn(() => mockDate) as unknown as DateConstructor;
+    global.Date = vi.fn(function () {
+      return mockDate;
+    }) as unknown as DateConstructor;
   };
 
   it("should return morning greeting for morning hours", async () => {
