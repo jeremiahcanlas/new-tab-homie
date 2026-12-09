@@ -1,6 +1,6 @@
 # New Tab Homie rework: "Sun path"
 
-Date: 2026-12-09. Branch: `rework`. Status: awaiting approval.
+Date: 2026-12-09. Branch: `rework`. Status: approved.
 
 ## Intent
 
@@ -74,10 +74,10 @@ Data files (`greetings.json`, `quotes.json`, `weatherType.json`) and the greetin
                        Austin Freeman
 ```
 
-- Order: greeting, clock, weather line, horizon with sunrise and sunset, search, quote.
+- Order: greeting, date (as today, e.g. "Wednesday, December 9"), clock, weather line with a small weather icon, horizon with sunrise and sunset, search, quote.
 - Figtree type; white text on a gradient sky; a thin, large clock with tabular figures.
 - The sky has night, dawn, day and dusk gradients, plus a grey variant for overcast, rain, snow, fog and storms. Dawn and dusk cover the 45 minutes either side of sunrise and sunset.
-- The sun moves along the arc from sunrise to sunset. At night a moon moves from sunset to the next sunrise.
+- The sun moves along the arc from sunrise to sunset. At night a moon moves from sunset to the next sunrise, and the two labels swap to match the ends of the arc.
 - Search and quote can each be turned off. Both stay off by default, as today. The quote is picked at random per tab from the existing list.
 - All text meets WCAG AA contrast on every sky.
 - Narrow and short windows must not clip or overlap content.
@@ -148,7 +148,7 @@ With no forecast, the sky and arc assume 6:00 to 18:00 and hide the sunrise and 
 - The list opens when the user clicks the search box, types, or presses the down arrow. It does not open from the automatic focus on page load, so past searches are not on show in every new tab.
 - Typing filters the list. With no matches, no list is shown.
 - Arrow keys move through it, Enter runs the highlighted search, Escape closes it. Selecting an entry runs it immediately.
-- Each entry has a remove button, also reachable by keyboard (Delete on the highlighted entry).
+- Each entry has a remove button, also reachable by keyboard (Delete or Backspace on the highlighted entry).
 - Saved on this computer only, and synced to other open tabs. It is saved before the page navigates away.
 - Turning the search bar off hides the history but keeps it.
 
@@ -202,7 +202,7 @@ Budget: first-load JavaScript at most 90 kB gzipped (a production build today is
 - `QuoteService.ts` differs in letter case from its import. The unused quote service is deleted.
 - The gear is not keyboard accessible, the hidden menu is tabbable, toggles have no focus indicator, the search input has no label, and some `role` values are invalid.
 - Remove unused code: reverse geocoding (including the hardcoded email address and the version-stamping of it in `sync-version.js`), the quote service, and the suggestions proxy.
-- Remove Google Fonts entries from the content security policy.
+- Remove Google Fonts entries from the content security policy, and allow inline styles, which the settings panel library needs.
 - Update dependencies to clear `npm audit` findings.
 - Update the README, and document the conventions this rework introduces.
 - Add a GitHub Actions workflow that runs lint, type check, tests and build.
