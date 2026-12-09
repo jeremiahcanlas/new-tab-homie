@@ -41,4 +41,8 @@ export const COPY = {
     openMeteo: { name: "Open-Meteo", url: "https://open-meteo.com/" },
     geoNames: { name: "GeoNames", url: "https://www.geonames.org/" },
   },
+  sky: {
+    sunrise: "Sunrise",
+    sunset: "Sunset",
+  },
 };

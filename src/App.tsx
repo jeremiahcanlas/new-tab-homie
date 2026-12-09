@@ -1,75 +1,75 @@
-import Clock from "./components/Clock";
-import Greet from "./components/Greet";
-import Quote from "./components/Quote";
-import Weather from "./components/Weather";
-import Menu from "./components/Menu";
+import { Settings } from "lucide-react";
+import { lazy, Suspense, useRef, useState } from "react";
+import { COPY } from "./config/copy";
+import { Greeting } from "./greeting/Greeting";
+import { enableQuote, enableSearch, twelveHourMode, useCelsius } from "./lib/entries";
+import { useStoredValue } from "./lib/storage";
+import { formatDate, formatTime, useNow } from "./lib/time";
+import { Quote } from "./quote/Quote";
+import { SearchBar } from "./search/SearchBar";
+import { getDaylight } from "./sky/daylight";
+import { Sky } from "./sky/Sky";
+import { SunArc } from "./sky/SunArc";
+import { isGreySky } from "./weather/kind";
+import { useWeather } from "./weather/useWeather";
+import { WeatherLine } from "./weather/WeatherLine";
 
-import { useState } from "react";
+// Loaded the first time it is opened, to keep new tabs fast.
+const SettingsPanel = lazy(() => import("./settings/SettingsPanel"));
 
-import { GearIcon } from "./assets/vectors";
+export default function App() {
+  const { state: weather, retry } = useWeather();
+  const now = useNow();
+  const [isCelsius] = useStoredValue(useCelsius);
+  const [isTwelveHour] = useStoredValue(twelveHourMode);
+  const [isSearchOn] = useStoredValue(enableSearch);
+  const [isQuoteOn] = useStoredValue(enableQuote);
+  /** `null` until the panel has been opened once. */
+  const [panel, setPanel] = useState<{ open: boolean; focusCity: boolean } | null>(null);
+  const gearRef = useRef<HTMLButtonElement>(null);
 
-import { DashboardSettingsProvider } from "./context/DashboardSettingsContext";
-import { useWeather } from "./hooks/weather";
-import Search from "./components/Search";
-
-const GearButton = ({
-  isOpen,
-  setIsOpen,
-}: {
-  isOpen: boolean;
-  setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
-}): React.JSX.Element => (
-  <div
-    className="w-12 absolute right-12 bottom-10 hover:animate-spin animate-once cursor-pointer"
-    onClick={() => setIsOpen(!isOpen)}
-  >
-    <GearIcon />
-  </div>
-);
-
-const Forecast = (): React.JSX.Element => {
-  const {
-    loading: weatherLoading,
-    weather,
-    error: weatherError,
-  } = useWeather();
-
-  if (weatherLoading || !weather) return <div className="h-[97.41px]" />;
+  const forecast = weather.status === "ready" ? weather.forecast : undefined;
+  const daylight = getDaylight(now.getTime(), forecast);
 
   return (
-    <div className="flex flex-col gap-2 border border-gray-300 rounded p-1.5 w-[min(80vw,220px)] shadow-outline animate-slide-in-right">
-      <Weather weather={weather} error={weatherError} />
-    </div>
-  );
-};
+    <Sky daylight={daylight} isGrey={forecast !== undefined && isGreySky(forecast.weatherCode)}>
+      <main className="page">
+        <button
+          ref={gearRef}
+          type="button"
+          className="icon-button self-end"
+          aria-label={COPY.settings.open}
+          onClick={() => setPanel({ open: true, focusCity: false })}
+        >
+          <Settings aria-hidden="true" className="size-6" />
+        </button>
 
-const Dashboard = () => {
-  const [isOpen, setIsOpen] = useState(false);
+        <SunArc daylight={daylight} timeZone={forecast?.timeZone} twelveHour={isTwelveHour}>
+          <Greeting />
+          <p>{formatDate(now)}</p>
+          <p className="clock">{formatTime(now, isTwelveHour)}</p>
+          <WeatherLine
+            state={weather}
+            useCelsius={isCelsius}
+            onRetry={retry}
+            onSetCity={() => setPanel({ open: true, focusCity: true })}
+          />
+        </SunArc>
 
-  return (
-    <div className="dashboard-container">
-      <div
-        className="main-container"
-        onClick={() => isOpen && setIsOpen(false)}
-      >
-        <Greet />
-        <Clock />
-        <Forecast />
-        <Search />
-        <Quote />
-      </div>
-      <Menu isOpen={isOpen} />
-      <GearButton isOpen={isOpen} setIsOpen={setIsOpen} />
-    </div>
-  );
-};
+        {isSearchOn && <SearchBar />}
+        {isQuoteOn && <Quote />}
+      </main>
 
-function App() {
-  return (
-    <DashboardSettingsProvider>
-      <Dashboard />
-    </DashboardSettingsProvider>
+      {panel && (
+        <Suspense fallback={null}>
+          <SettingsPanel
+            open={panel.open}
+            onOpenChange={(open) => setPanel({ open, focusCity: false })}
+            focusCity={panel.focusCity}
+            returnFocusRef={gearRef}
+          />
+        </Suspense>
+      )}
+    </Sky>
   );
 }
-
-export default App;
