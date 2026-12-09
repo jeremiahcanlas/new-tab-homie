@@ -1,0 +1,139 @@
+import { useCallback, useEffect, useState } from "react";
+import { chosenCity, savedForecast, savedPosition, useDeviceLocation } from "../lib/entries";
+import { readEntry, useStoredValue, writeEntry } from "../lib/storage";
+import { fetchForecast } from "./openMeteo";
+import { requestPosition } from "./position";
+import type { Coordinates, Forecast, SavedForecast, SavedPosition } from "./types";
+
+const FORECAST_FRESH_MS = 15 * 60_000;
+
+export type WeatherState =
+  | { status: "finding" }
+  /** `staleSince` is set when refreshing failed and this forecast is an older one. */
+  | { status: "ready"; forecast: Forecast; cityName?: string; staleSince?: number }
+  | { status: "no-position" }
+  | { status: "no-location-chosen" }
+  | { status: "failed" };
+
+/** Two decimals is about 1 km: close enough to share a forecast. */
+const toPlaceKey = ({ lat, lon }: Coordinates) => `${lat.toFixed(2)},${lon.toFixed(2)}`;
+
+const fromPlaceKey = (key: string): Coordinates => {
+  const [lat, lon] = key.split(",").map(Number);
+  return { lat, lon };
+};
+
+const newestFor = (placeKey: string, candidates: Array<SavedForecast | null>): SavedForecast | undefined =>
+  candidates
+    .flatMap((candidate) => (candidate && toPlaceKey(candidate) === placeKey ? [candidate] : []))
+    .sort((a, b) => b.fetchedAt - a.fetchedAt)[0];
+
+/** Counts the moments at which a forecast should be checked for staleness. */
+const useStalenessChecks = () => {
+  const [checkCount, setCheckCount] = useState(0);
+
+  useEffect(() => {
+    const check = () => {
+      if (document.visibilityState === "visible") setCheckCount((count) => count + 1);
+    };
+    const timer = setInterval(check, FORECAST_FRESH_MS);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, []);
+
+  return checkCount;
+};
+
+export function useWeather(): { state: WeatherState; retry: () => void } {
+  const [city] = useStoredValue(chosenCity);
+  const [isDeviceOn] = useStoredValue(useDeviceLocation);
+  const [storedPosition] = useStoredValue(savedPosition);
+  const [storedForecast] = useStoredValue(savedForecast);
+
+  // Kept in memory too, so weather still appears when storage cannot be written.
+  const [livePosition, setLivePosition] = useState<SavedPosition | null>(null);
+  const [liveForecast, setLiveForecast] = useState<SavedForecast | null>(null);
+
+  const [hasPositionFailed, setHasPositionFailed] = useState(false);
+  const [failedPlaceKey, setFailedPlaceKey] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const checkCount = useStalenessChecks();
+
+  const shouldLocate = !city && isDeviceOn;
+  const target = city ?? (isDeviceOn ? (livePosition ?? storedPosition) : null);
+  const placeKey = target ? toPlaceKey(target) : null;
+
+  useEffect(() => {
+    if (!shouldLocate) return;
+    let isCurrent = true;
+
+    requestPosition().then(
+      (coordinates) => {
+        if (!isCurrent) return;
+        const position = { ...coordinates, savedAt: Date.now() };
+        writeEntry(savedPosition, position);
+        setLivePosition(position);
+        setHasPositionFailed(false);
+      },
+      () => {
+        if (isCurrent) setHasPositionFailed(true);
+      }
+    );
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [shouldLocate, attempt]);
+
+  useEffect(() => {
+    if (!placeKey) return;
+
+    const known = newestFor(placeKey, [readEntry(savedForecast)]);
+    if (known && Date.now() - known.fetchedAt < FORECAST_FRESH_MS) return;
+
+    const controller = new AbortController();
+    const place = fromPlaceKey(placeKey);
+
+    fetchForecast(place, controller.signal).then(
+      (forecast) => {
+        if (controller.signal.aborted) return;
+        const result = { ...place, forecast, fetchedAt: Date.now() };
+        writeEntry(savedForecast, result);
+        setLiveForecast(result);
+        setFailedPlaceKey(null);
+      },
+      () => {
+        if (!controller.signal.aborted) setFailedPlaceKey(placeKey);
+      }
+    );
+
+    return () => controller.abort();
+  }, [placeKey, attempt, checkCount]);
+
+  const retry = useCallback(() => {
+    setHasPositionFailed(false);
+    setFailedPlaceKey(null);
+    setAttempt((count) => count + 1);
+  }, []);
+
+  const toState = (): WeatherState => {
+    if (!city && !isDeviceOn) return { status: "no-location-chosen" };
+    if (!placeKey) return { status: hasPositionFailed ? "no-position" : "finding" };
+
+    const hasFailed = failedPlaceKey === placeKey;
+    const match = newestFor(placeKey, [storedForecast, liveForecast]);
+    if (!match) return { status: hasFailed ? "failed" : "finding" };
+
+    return {
+      status: "ready",
+      forecast: match.forecast,
+      cityName: city?.name,
+      staleSince: hasFailed ? match.fetchedAt : undefined,
+    };
+  };
+
+  return { state: toState(), retry };
+}
