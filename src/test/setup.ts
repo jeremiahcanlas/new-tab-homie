@@ -1,10 +1,10 @@
-import { expect, afterEach } from "vitest";
+import { afterEach, vi } from "vitest";
 import { cleanup } from "@testing-library/react";
-import * as matchers from "@testing-library/jest-dom/matchers";
 import "@testing-library/jest-dom/vitest";
-
-expect.extend(matchers);
 
 afterEach(() => {
   cleanup();
+  // The pre-rework tests replace localStorage with a stub that has no clear().
+  localStorage.clear?.();
+  vi.restoreAllMocks();
 });
