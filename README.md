@@ -69,8 +69,17 @@ npm run build         # Type check and production build
 npm run check:bundle  # Fail if first-load JavaScript is over budget
 npm run lint          # ESLint
 npm run test          # Vitest
-npm version patch     # Bump the version in package.json and manifest.json
 ```
+
+### Releases
+
+Releases are made by [release-please](https://github.com/googleapis/release-please) from [conventional commit](https://www.conventionalcommits.org) messages; don't bump the version by hand.
+
+1. Merge work into `main` with conventional commit messages. The prefix decides the bump: `fix:` → patch, `feat:` → minor, `feat!:` or a `BREAKING CHANGE:` footer → major (minor while the version is below 1.0). `chore:`, `docs:`, `ci:`, `refactor:`, `test:` don't trigger a release.
+2. release-please opens, and keeps updating, a **Release PR** titled `chore(main): release X.Y.Z` that shows the next version and the changelog.
+3. Merge the Release PR when you want to ship. That updates `package.json`, `package-lock.json`, `public/manifest.json` and `CHANGELOG.md`, tags `vX.Y.Z`, publishes a GitHub Release and attaches `new-tab-homie-vX.Y.Z.zip` (the built `dist/`) for the Chrome Web Store.
+
+To force a version, push an empty commit with a `Release-As: 1.0.0` footer. Settings are in `release-please-config.json`; the current version is in `.release-please-manifest.json`. After a release, merge `main` back into `develop` so it picks up the version commit.
 
 ### Project structure
 
