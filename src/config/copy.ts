@@ -23,14 +23,25 @@ const LOCALE_BY_LANGUAGE: Partial<Record<string, Locale>> = {
   zh: "zh-CN",
 };
 
-// Simplified Chinese is no help to someone who reads Traditional Chinese.
-const TRADITIONAL_CHINESE = /^zh\b.*\b(hant|tw|hk|mo)\b/i;
+const TRADITIONAL_CHINESE_HINTS = ["hant", "tw", "hk", "mo"];
+
+/** A script named in the tag decides; only without one does the region. */
+const isTraditionalChinese = (tag: string) => {
+  const [language, ...rest] = tag.toLowerCase().split("-");
+  return language === "zh" && !rest.includes("hans") && rest.some((part) => TRADITIONAL_CHINESE_HINTS.includes(part));
+};
 
 /** The first of the browser's preferred languages that has a translation, else English. */
 export function pickLocale(preferred: readonly string[]): Locale {
+  let readsTraditionalChinese = false;
   for (const tag of preferred) {
-    const locale = TRADITIONAL_CHINESE.test(tag) ? undefined : LOCALE_BY_LANGUAGE[tag.split("-")[0].toLowerCase()];
-    if (locale) return locale;
+    // Simplified Chinese is no help to someone who reads Traditional Chinese, and Chrome
+    // often lists a bare "zh" after "zh-TW" for that same reader.
+    if (isTraditionalChinese(tag)) readsTraditionalChinese = true;
+    else if (!(readsTraditionalChinese && tag.toLowerCase() === "zh")) {
+      const locale = LOCALE_BY_LANGUAGE[tag.split("-")[0].toLowerCase()];
+      if (locale) return locale;
+    }
   }
   return "en";
 }

@@ -19,6 +19,15 @@ describe("pickLocale", () => {
     expect(pickLocale(preferred)).toBe(locale);
   });
 
+  it.each(["zh-Hans-HK", "zh-Hans-TW"])("goes by the script, not the region, for %s", (tag) => {
+    expect(pickLocale([tag])).toBe("zh-CN");
+  });
+
+  it("does not read a bare zh after a Traditional tag as asking for Simplified", () => {
+    expect(pickLocale(["zh-TW", "zh", "en-US", "en"])).toBe("en");
+    expect(pickLocale(["zh-TW", "zh-CN"])).toBe("zh-CN");
+  });
+
   it("does not give Traditional Chinese readers Simplified Chinese", () => {
     expect(pickLocale(["zh-TW", "en"])).toBe("en");
     expect(pickLocale(["zh-Hant-HK", "ja"])).toBe("ja");
