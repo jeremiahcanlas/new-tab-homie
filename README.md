@@ -89,6 +89,10 @@ src/
 
 Tests sit beside the files they test.
 
+### Dev preview panel
+
+`npm run dev` shows a panel (bottom left) for previewing weather states, conditions and times of day, and for filling or resetting saved data. It lives in `src/dev/` and is left out of production builds; `npm run check:bundle` fails if it ever slips in.
+
 ### Conventions
 
 - **Saved data** goes through a typed entry in `lib/entries.ts`, read with `useStoredValue`. That also keeps open tabs in sync. Do not rename `username`, `useCelsius`, `twelveHourMode`, `enableSearch` or `enableQuote`: users already have them.

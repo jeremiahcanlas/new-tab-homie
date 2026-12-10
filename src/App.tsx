@@ -12,14 +12,20 @@ import { Sky } from "./sky/Sky";
 import { SunArc } from "./sky/SunArc";
 import { isGreySky } from "./weather/kind";
 import { useWeather } from "./weather/useWeather";
+import type { WeatherState } from "./weather/useWeather";
 import { WeatherLine } from "./weather/WeatherLine";
 
 // Loaded the first time it is opened, to keep new tabs fast.
 const SettingsPanel = lazy(() => import("./settings/SettingsPanel"));
 
-export default function App() {
-  const { state: weather, retry } = useWeather();
-  const now = useNow();
+/** Replaces what the page would show. Only the development preview panel passes this. */
+export type AppPreview = { weather?: WeatherState; time?: Date };
+
+export default function App({ preview }: { preview?: AppPreview }) {
+  const { state: liveWeather, retry } = useWeather();
+  const clock = useNow();
+  const weather = preview?.weather ?? liveWeather;
+  const now = preview?.time ?? clock;
   const [isCelsius] = useStoredValue(useCelsius);
   const [isTwelveHour] = useStoredValue(twelveHourMode);
   const [isSearchOn] = useStoredValue(enableSearch);
@@ -45,7 +51,8 @@ export default function App() {
         </button>
 
         <SunArc daylight={daylight} timeZone={forecast?.timeZone} twelveHour={isTwelveHour}>
-          <Greeting />
+          {/* The key picks a new greeting when the previewed hour changes. */}
+          <Greeting key={preview?.time?.getHours()} date={now} />
           <p>{formatDate(now)}</p>
           <p className="clock">{formatTime(now, isTwelveHour)}</p>
           <WeatherLine
