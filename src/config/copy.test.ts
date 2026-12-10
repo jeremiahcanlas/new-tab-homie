@@ -34,6 +34,11 @@ describe("pickLocale", () => {
   });
 });
 
+it("does not wish Japanese readers good afternoon in the morning", () => {
+  const { earlyMorning, morning } = TRANSLATIONS.ja.greetings;
+  expect([...earlyMorning, ...morning].filter((greeting) => greeting.startsWith("こんにちは"))).toEqual([]);
+});
+
 describe.each(Object.entries(TRANSLATIONS))("%s translation", (locale, messages) => {
   it("marks the name in every greeting as optional", () => {
     Object.values(messages.greetings)
