@@ -30,6 +30,13 @@ describe("SunArc", () => {
     expect(labels(container)).toEqual(["Sunset 4:40", "Sunrise 7:39"]);
   });
 
+  it.each([0, 1])("keeps the sun's glow above the horizon at progress %s", (progress) => {
+    const { container } = showArc({ phase: "dusk", isDaytime: true, progress });
+    const glow = container.querySelector(".fill-sun circle");
+    const lowestPoint = Number(glow?.getAttribute("cy")) + Number(glow?.getAttribute("r"));
+    expect(lowestPoint).toBeLessThanOrEqual(60);
+  });
+
   it("keeps the label row without sun times, so nothing moves when they arrive", () => {
     const { container } = showArc({ phase: "day", isDaytime: true, progress: 0.5 });
     expect(container.querySelector(".arc-labels")).toBeEmptyDOMElement();

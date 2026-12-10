@@ -18,8 +18,11 @@ const pointOnArc = (t: number) => {
   return { x, y };
 };
 
+// Held just short of the ends, so the sun's glow rests on the horizon instead of being cut off.
+const END_GAP = 0.02;
+
 const SunOrMoon = ({ isDaytime, progress }: { isDaytime: boolean; progress: number }) => {
-  const { x, y } = pointOnArc(progress);
+  const { x, y } = pointOnArc(Math.min(1 - END_GAP, Math.max(END_GAP, progress)));
   return isDaytime ? (
     <g className="fill-sun">
       <circle cx={x} cy={y} r="4.5" opacity="0.25" />
