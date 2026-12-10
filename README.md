@@ -86,7 +86,7 @@ To force a version, push an empty commit with a `Release-As: 1.0.0` footer. Sett
 ```
 src/
 ├── config/     # All UI text (copy.ts)
-├── data/       # Greetings, quotes, weather descriptions
+├── data/       # Quotes
 ├── greeting/   # Greeting
 ├── lib/        # Storage, migration, time
 ├── quote/      # Quote
@@ -105,7 +105,7 @@ Tests sit beside the files they test.
 ### Conventions
 
 - **Saved data** goes through a typed entry in `lib/entries.ts`, read with `useStoredValue`. That also keeps open tabs in sync. Do not rename `username`, `useCelsius`, `twelveHourMode`, `enableSearch` or `enableQuote`: users already have them.
-- **Text** lives in `config/copy.ts`.
+- **Text** lives in `config/locales/en.ts`, read through `COPY` from `config/copy.ts`.
 - **Sky colours** are the `--sky-*` variables in `index.css`. `sky/contrast.test.ts` fails if white text would be hard to read on one.
 - **First paint:** `public/boot.js` paints the sky before the app loads, from the schedule saved by `sky/useRememberSky.ts`. The stylesheet is linked in `index.html` for the same reason.
 - **Speed:** first-load JavaScript is capped at 90 kB gzipped. The settings panel loads on first use.
