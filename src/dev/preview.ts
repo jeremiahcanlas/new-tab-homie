@@ -53,6 +53,10 @@ export function loadControls(): DevControls {
   }
 }
 
+export function forgetControls(): void {
+  sessionStorage.removeItem(STORAGE_KEY);
+}
+
 export function saveControls(controls: DevControls): void {
   sessionStorage.setItem(STORAGE_KEY, JSON.stringify(controls));
 }
