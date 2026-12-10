@@ -43,19 +43,22 @@ export default function App({ preview }: { preview?: AppPreview }) {
   return (
     <Sky daylight={daylight} isGrey={isGrey}>
       <main className="page">
-        <button
-          ref={gearRef}
-          type="button"
-          className="icon-button self-end"
-          aria-label={COPY.settings.open}
-          onClick={() => setPanel({ open: true, focusCity: false })}
-        >
-          <Settings aria-hidden="true" className="size-6" />
-        </button>
-
-        <SunArc daylight={daylight} timeZone={forecast?.timeZone} twelveHour={isTwelveHour}>
+        {/* The greeting sits up here, where the arc can't run through a long one. */}
+        <header className="page-header">
           {/* The key picks a new greeting when the previewed hour changes. */}
           <Greeting key={preview?.time?.getHours()} date={now} />
+          <button
+            ref={gearRef}
+            type="button"
+            className="icon-button"
+            aria-label={COPY.settings.open}
+            onClick={() => setPanel({ open: true, focusCity: false })}
+          >
+            <Settings aria-hidden="true" className="size-6" />
+          </button>
+        </header>
+
+        <SunArc daylight={daylight} timeZone={forecast?.timeZone} twelveHour={isTwelveHour}>
           <p>{formatDate(now)}</p>
           <p className="clock">{formatTime(now, isTwelveHour)}</p>
           <WeatherLine

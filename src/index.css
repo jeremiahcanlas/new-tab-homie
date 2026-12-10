@@ -94,16 +94,25 @@
     @apply mx-auto flex min-h-full w-full max-w-5xl flex-col items-center gap-4 px-4 py-4 text-center;
   }
 
+  .page-header {
+    @apply flex w-full items-start justify-between gap-3;
+  }
+
+  /*
+   * The width cap keeps the arc at most 55vh tall, so it fits short windows. It is on the
+   * stage so the sunrise and sunset labels shrink with the arc.
+   */
   .arc-stage {
-    @apply my-auto w-full;
+    @apply my-auto w-full sm:max-w-[calc(55vh*160/68)];
   }
 
   /*
    * On wide windows the arc sits behind the clock and takes its size from the width.
    * A narrow window makes it too small to surround the text, so it goes underneath.
+   * The aspect ratio reserves the arc's height, so it can never reach up into the header.
    */
   .arc-sky {
-    @apply relative flex flex-col justify-end;
+    @apply relative flex flex-col justify-end sm:aspect-[160/68];
   }
 
   .arc-sky svg.arc {
@@ -120,7 +129,7 @@
   }
 
   .clock {
-    @apply text-[clamp(4.5rem,min(18vw,22vh),10rem)] leading-none font-extralight tracking-tight tabular-nums;
+    @apply text-[clamp(4.5rem,min(15vw,22vh),10rem)] leading-none font-extralight tracking-tight tabular-nums;
   }
 
   /* Narrow windows wrap the buttons onto a second row, so both rows are reserved there. */

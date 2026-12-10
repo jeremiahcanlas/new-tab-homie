@@ -39,6 +39,11 @@ describe("App", () => {
     expect(screen.queryByRole("blockquote")).not.toBeInTheDocument();
   });
 
+  it("keeps the greeting out of the sun arc", () => {
+    render(<App />);
+    expect(screen.getByRole("heading", { level: 1 }).closest(".arc-stage")).toBeNull();
+  });
+
   it("shows search and quote when they are on", () => {
     writeEntry(enableSearch, true);
     writeEntry(enableQuote, true);

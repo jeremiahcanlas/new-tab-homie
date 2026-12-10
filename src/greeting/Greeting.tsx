@@ -8,5 +8,5 @@ export function Greeting({ date }: { date: Date }) {
   // Picked once per tab; typing a name only fills the placeholder.
   const [template] = useState(() => pickGreeting(date));
 
-  return <h1 className="text-2xl">{personalize(template, name)}</h1>;
+  return <h1 className="min-w-0 pt-1 text-left text-2xl break-words">{personalize(template, name)}</h1>;
 }
