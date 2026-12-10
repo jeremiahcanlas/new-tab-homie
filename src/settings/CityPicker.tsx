@@ -10,7 +10,7 @@ const NOTHING_HIGHLIGHTED = -1;
 
 type SearchResult = { query: string; cities: City[]; hasFailed: boolean };
 
-const formatCity = ({ name, region, country }: City) => [name, region, country].filter(Boolean).join(", ");
+const formatCity = ({ name, region, country }: City) => [name, region, country].filter(Boolean).join(COPY.listSeparator);
 
 /** Searches once typing pauses. Returns nothing while the answer for `query` is pending. */
 const useCitySearch = (query: string): SearchResult | undefined => {

@@ -106,7 +106,9 @@ export default function SettingsPanel({ open, onOpenChange, focusCity, returnFoc
           </button>
 
           <p className="mt-auto text-sm">
-            {settings.creditWeather} <CreditLink {...CREDITS.openMeteo} />, {settings.creditPlaces}{" "}
+            {settings.creditWeather} <CreditLink {...CREDITS.openMeteo} />
+            {COPY.listSeparator}
+            {settings.creditPlaces}{" "}
             <CreditLink {...CREDITS.geoNames} />
           </p>
         </Dialog.Content>

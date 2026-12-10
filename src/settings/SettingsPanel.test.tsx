@@ -2,6 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useRef, useState } from "react";
 import { describe, expect, it } from "vitest";
+import { COPY } from "../config/copy";
 import {
   chosenCity,
   enableQuote,
@@ -100,5 +101,18 @@ describe("SettingsPanel", () => {
   it("starts on the city field when asked to", async () => {
     await openPanel(true);
     expect(screen.getByRole("combobox", { name: "Weather location" })).toHaveFocus();
+  });
+});
+
+describe("separators", () => {
+  it("joins the credits the way the language does", async () => {
+    const english = COPY.listSeparator;
+    COPY.listSeparator = "、";
+    try {
+      const panel = await openPanel();
+      expect(panel).toHaveTextContent("Weather by Open-Meteo、place names from GeoNames");
+    } finally {
+      COPY.listSeparator = english;
+    }
   });
 });
