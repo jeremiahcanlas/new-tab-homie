@@ -134,7 +134,12 @@
 
   /* Narrow windows wrap the buttons onto a second row, so both rows are reserved there. */
   .weather-line {
-    @apply flex min-h-16 flex-wrap content-center items-center justify-center gap-2 text-lg sm:min-h-9;
+    @apply flex min-h-16 w-full flex-wrap content-center items-center justify-center gap-2 text-lg sm:min-h-9;
+  }
+
+  /* Lets long text wrap beside the icon instead of dropping to a row below it. */
+  .weather-line > span {
+    @apply max-w-[calc(100%-2rem)];
   }
 
   .chip-button {
