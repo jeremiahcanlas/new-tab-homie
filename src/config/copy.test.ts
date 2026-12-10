@@ -32,6 +32,13 @@ describe.each(Object.entries(TRANSLATIONS))("%s translation", (locale, messages)
       .forEach((greeting) => expect(greeting).toMatch(/^[^[\]{}]*\[[^[\]{}]*\{\{name\}\}[^[\]{}]*\][^[\]{}]*$/));
   });
 
+  it("offers at least six different greetings for each time of day", () => {
+    Object.values(messages.greetings).forEach((greetings) => {
+      expect(new Set(greetings).size).toBe(greetings.length);
+      expect(greetings.length).toBeGreaterThanOrEqual(6);
+    });
+  });
+
   it("has a store description Chrome will accept", () => {
     const folder = locale.replace("-", "_");
     const { extDescription } = JSON.parse(readFileSync(`public/_locales/${folder}/messages.json`, "utf8"));
