@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Packed extension and its private key (Chrome writes these)
+*.crx
+*.pem
