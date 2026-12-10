@@ -10,6 +10,7 @@ import { SearchBar } from "./search/SearchBar";
 import { getDaylight } from "./sky/daylight";
 import { Sky } from "./sky/Sky";
 import { SunArc } from "./sky/SunArc";
+import { useRememberSky } from "./sky/useRememberSky";
 import { isGreySky } from "./weather/kind";
 import { useWeather } from "./weather/useWeather";
 import type { WeatherState } from "./weather/useWeather";
@@ -36,9 +37,11 @@ export default function App({ preview }: { preview?: AppPreview }) {
 
   const forecast = weather.status === "ready" ? weather.forecast : undefined;
   const daylight = getDaylight(now.getTime(), forecast);
+  const isGrey = forecast !== undefined && isGreySky(forecast.weatherCode);
+  useRememberSky(forecast, isGrey, preview?.time !== undefined || preview?.weather !== undefined);
 
   return (
-    <Sky daylight={daylight} isGrey={forecast !== undefined && isGreySky(forecast.weatherCode)}>
+    <Sky daylight={daylight} isGrey={isGrey}>
       <main className="page">
         <button
           ref={gearRef}

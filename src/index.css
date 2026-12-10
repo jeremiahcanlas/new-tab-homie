@@ -31,10 +31,17 @@
 }
 
 @layer base {
-  /* Shown before the script runs, so a new tab never flashes white. */
+  /*
+   * Before the app runs, public/boot.js sets data-sky on <html> to paint the sky.
+   * On a very first open there is none yet, so this colour shows.
+   */
+  html {
+    @apply min-h-dvh;
+    background: var(--sky-night-2);
+  }
+
   body {
     @apply text-white antialiased;
-    background: var(--sky-night-2);
   }
 
   :focus-visible {
@@ -59,27 +66,27 @@
     @apply h-dvh overflow-y-auto transition-colors duration-700;
   }
 
-  .sky[data-sky="night"] {
+  [data-sky="night"] {
     background: linear-gradient(var(--sky-night-1), var(--sky-night-2) 55%, var(--sky-night-3));
   }
   
-  .sky[data-sky="dawn"] {
+  [data-sky="dawn"] {
     background: linear-gradient(var(--sky-dawn-1), var(--sky-dawn-2) 55%, var(--sky-dawn-3));
   }
   
-  .sky[data-sky="day"] {
+  [data-sky="day"] {
     background: linear-gradient(var(--sky-day-1), var(--sky-day-2) 55%, var(--sky-day-3));
   }
   
-  .sky[data-sky="dusk"] {
+  [data-sky="dusk"] {
     background: linear-gradient(var(--sky-dusk-1), var(--sky-dusk-2) 55%, var(--sky-dusk-3));
   }
   
-  .sky[data-sky="grey-day"] {
+  [data-sky="grey-day"] {
     background: linear-gradient(var(--sky-grey-day-1), var(--sky-grey-day-2) 55%, var(--sky-grey-day-3));
   }
   
-  .sky[data-sky="grey-night"] {
+  [data-sky="grey-night"] {
     background: linear-gradient(var(--sky-grey-night-1), var(--sky-grey-night-2) 55%, var(--sky-grey-night-3));
   }
 

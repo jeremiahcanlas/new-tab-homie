@@ -2,8 +2,8 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
-import { chosenCity, enableQuote, enableSearch, useDeviceLocation, username } from "./lib/entries";
-import { writeEntry } from "./lib/storage";
+import { chosenCity, enableQuote, enableSearch, skySchedule, useDeviceLocation, username } from "./lib/entries";
+import { readEntry, writeEntry } from "./lib/storage";
 import { fetchForecast } from "./weather/openMeteo";
 import { requestPosition } from "./weather/position";
 
@@ -68,6 +68,14 @@ describe("App", () => {
     await userEvent.click(screen.getByRole("button", { name: "Settings" }));
     await userEvent.click(await screen.findByRole("switch", { name: "Search bar" }));
     expect(screen.getByRole("dialog")).toContainElement(document.activeElement as HTMLElement);
+  });
+
+  it("remembers the sky for the next tab, but not a previewed one", () => {
+    const { unmount } = render(<App preview={{ time: new Date(2026, 11, 9, 3) }} />);
+    expect(localStorage.getItem("skySchedule")).toBeNull();
+    unmount();
+    render(<App />);
+    expect(readEntry(skySchedule)?.changes.length).toBeGreaterThan(0);
   });
 
   it("keeps the same greeting as the minutes pass", async () => {

@@ -2,7 +2,6 @@ import "@fontsource-variable/figtree/wght.css";
 import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
-import "./index.css";
 import { migrateStorage } from "./lib/migrate";
 
 const root = document.getElementById("root");

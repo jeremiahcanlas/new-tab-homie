@@ -1,3 +1,4 @@
+import type { SkySchedule } from "../sky/schedule";
 import type { City, Forecast, SavedForecast, SavedPosition } from "../weather/types";
 import { isNumber, isNumberList, isRecord, isTimeZone } from "./guards";
 import type { StorageEntry } from "./storage";
@@ -54,6 +55,9 @@ const isForecast = (value: unknown): value is Forecast =>
 const isSavedForecast = (value: unknown): value is SavedForecast =>
   hasCoordinates(value) && isNumber(value.fetchedAt) && isForecast(value.forecast);
 
+const isSkySchedule = (value: unknown): value is SkySchedule =>
+  isRecord(value) && isNumber(value.start) && Array.isArray(value.changes);
+
 const isTextList = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((item) => typeof item === "string");
 
@@ -69,3 +73,4 @@ export const chosenCity = jsonEntry<City | null>("chosenCity", null, isCity);
 export const savedPosition = jsonEntry<SavedPosition | null>("savedPosition", null, isSavedPosition);
 export const savedForecast = jsonEntry<SavedForecast | null>("savedForecast", null, isSavedForecast);
 export const searchHistory = jsonEntry<string[]>("searchHistory", [], isTextList);
+export const skySchedule = jsonEntry<SkySchedule | null>("skySchedule", null, isSkySchedule);

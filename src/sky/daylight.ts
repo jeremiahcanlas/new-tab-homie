@@ -2,6 +2,9 @@ import { DAY_MS } from "../lib/time";
 
 export type SkyPhase = "night" | "dawn" | "day" | "dusk";
 
+/** The names used by the `data-sky` styles in index.css. */
+export type SkyName = SkyPhase | "grey-day" | "grey-night";
+
 export type SunTimes = { sunrises: number[]; sunsets: number[]; isDay: boolean };
 
 export type Daylight = {
@@ -86,4 +89,9 @@ export function getDaylight(now: number, sun?: SunTimes): Daylight {
   }
 
   return positionOnArc(now, shiftToToday(days, now));
+}
+
+export function getSkyName({ phase }: Daylight, isGrey: boolean): SkyName {
+  if (!isGrey) return phase;
+  return phase === "night" ? "grey-night" : "grey-day";
 }
