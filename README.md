@@ -85,8 +85,8 @@ To force a version, push an empty commit with a `Release-As: 1.0.0` footer. Sett
 
 ```
 src/
-├── config/     # All UI text (copy.ts)
-├── data/       # Greetings, quotes, weather descriptions
+├── config/     # All UI text, one file per language
+├── data/       # Quotes
 ├── greeting/   # Greeting
 ├── lib/        # Storage, migration, time
 ├── quote/      # Quote
@@ -100,12 +100,12 @@ Tests sit beside the files they test.
 
 ### Dev preview panel
 
-`npm run dev` shows a panel (bottom left) for previewing weather states, conditions and times of day, and for filling or resetting saved data. It lives in `src/dev/` and is left out of production builds; `npm run check:bundle` fails if it ever slips in.
+`npm run dev` shows a panel (bottom left) for previewing languages, weather states, conditions and times of day, and for filling or resetting saved data. It lives in `src/dev/` and is left out of production builds; `npm run check:bundle` fails if it ever slips in.
 
 ### Conventions
 
 - **Saved data** goes through a typed entry in `lib/entries.ts`, read with `useStoredValue`. That also keeps open tabs in sync. Do not rename `username`, `useCelsius`, `twelveHourMode`, `enableSearch` or `enableQuote`: users already have them.
-- **Text** lives in `config/copy.ts`.
+- **Text** lives in `config/locales/`, one file per language; `config/copy.ts` picks one from the browser's languages. English (`en.ts`) defines the shape the others must match. The store summary is separate, in `public/_locales/`. To preview a language in development, add `?lang=de` to the address.
 - **Sky colours** are the `--sky-*` variables in `index.css`. `sky/contrast.test.ts` fails if white text would be hard to read on one.
 - **First paint:** `public/boot.js` paints the sky before the app loads, from the schedule saved by `sky/useRememberSky.ts`. The stylesheet is linked in `index.html` for the same reason.
 - **Extension vs web page:** Chrome styles extension pages differently from web pages (system font, smaller text; overridden in `index.css`). Check visual changes by loading `dist/` as an unpacked extension, not only with `npm run dev`.

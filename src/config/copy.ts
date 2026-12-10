@@ -1,52 +1,59 @@
-export const COPY = {
-  weather: {
-    finding: "Finding your weather…",
-    noPosition: "Can't find your location.",
-    noLocationChosen: "Choose a city to see the weather.",
-    failed: "Couldn't load the weather.",
-    setCity: "Set your city",
-    retry: "Try again",
-    feelsLike: "feels like",
-  },
-  search: {
-    label: "Search the web",
-    submit: "Search",
-    recent: "Recent searches",
-    remove: (query: string) => `Remove ${query}`,
-  },
-  settings: {
-    open: "Settings",
-    title: "Settings",
-    close: "Close",
-    name: "Name",
-    namePlaceholder: "Your name",
-    location: "Weather location",
-    citySearch: "Search for a city",
-    noPlaces: "No places found.",
-    searchFailed: "Couldn't search. Try again.",
-    deviceLocation: "Use my device location",
-    temperature: "Temperature",
-    celsius: "°C",
-    fahrenheit: "°F",
-    clock: "Clock",
-    twelveHour: "12-hour",
-    twentyFourHour: "24-hour",
-    searchBar: "Search bar",
-    quote: "Quote",
-    clearHistory: "Clear search history",
-    creditWeather: "Weather by",
-    creditPlaces: "place names from",
-  },
-  credits: {
-    openMeteo: { name: "Open-Meteo", url: "https://open-meteo.com/" },
-    geoNames: { name: "GeoNames", url: "https://www.geonames.org/" },
-  },
-  age: {
-    justNow: "just now",
-    ago: (count: number, unit: "minute" | "hour" | "day") => `${count} ${unit}${count === 1 ? "" : "s"} ago`,
-  },
-  sky: {
-    sunrise: "Sunrise",
-    sunset: "Sunset",
-  },
+import { de } from "./locales/de";
+import { en } from "./locales/en";
+import type { Messages } from "./locales/en";
+import { es } from "./locales/es";
+import { fr } from "./locales/fr";
+import { ja } from "./locales/ja";
+import { ptBR } from "./locales/pt-BR";
+import { zhCN } from "./locales/zh-CN";
+
+export type { Messages };
+
+export const TRANSLATIONS = { en, es, fr, de, "pt-BR": ptBR, ja, "zh-CN": zhCN } satisfies Record<string, Messages>;
+
+export type Locale = keyof typeof TRANSLATIONS;
+
+const LOCALE_BY_LANGUAGE: Partial<Record<string, Locale>> = {
+  en: "en",
+  es: "es",
+  fr: "fr",
+  de: "de",
+  pt: "pt-BR",
+  ja: "ja",
+  zh: "zh-CN",
+};
+
+const TRADITIONAL_CHINESE_HINTS = ["hant", "tw", "hk", "mo"];
+
+/** A script named in the tag decides; only without one does the region. */
+const isTraditionalChinese = (tag: string) => {
+  const [language, ...rest] = tag.toLowerCase().split("-");
+  return language === "zh" && !rest.includes("hans") && rest.some((part) => TRADITIONAL_CHINESE_HINTS.includes(part));
+};
+
+/** The first of the browser's preferred languages that has a translation, else English. */
+export function pickLocale(preferred: readonly string[]): Locale {
+  let readsTraditionalChinese = false;
+  for (const tag of preferred) {
+    // Simplified Chinese is no help to someone who reads Traditional Chinese, and Chrome
+    // often lists a bare "zh" after "zh-TW" for that same reader.
+    if (isTraditionalChinese(tag)) readsTraditionalChinese = true;
+    else if (!(readsTraditionalChinese && tag.toLowerCase() === "zh")) {
+      const locale = LOCALE_BY_LANGUAGE[tag.split("-")[0].toLowerCase()];
+      if (locale) return locale;
+    }
+  }
+  return "en";
+}
+
+// In development, `?lang=de` (or the dev panel) previews a translation without changing the browser's language.
+const requested = import.meta.env.DEV ? new URLSearchParams(window.location.search).get("lang") : null;
+
+export const LOCALE = pickLocale(requested ? [requested] : navigator.languages);
+
+export const COPY: Messages = TRANSLATIONS[LOCALE];
+
+export const CREDITS = {
+  openMeteo: { name: "Open-Meteo", url: "https://open-meteo.com/" },
+  geoNames: { name: "GeoNames", url: "https://www.geonames.org/" },
 };

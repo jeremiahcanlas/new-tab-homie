@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { COPY } from "../config/copy";
 import { searchCities } from "../weather/openMeteo";
 import type { City } from "../weather/types";
 import { CityPicker } from "./CityPicker";
@@ -38,6 +39,19 @@ describe("CityPicker", () => {
     await wait();
     expect(searchCities).toHaveBeenCalledOnce();
     expect(screen.getByRole("option")).toHaveTextContent("Toronto, Ontario, Canada");
+  });
+
+  it("joins a place the way the language does", async () => {
+    const english = COPY.listSeparator;
+    COPY.listSeparator = "、";
+    try {
+      show();
+      type("Toronto");
+      await wait();
+      expect(screen.getByRole("option")).toHaveTextContent("Toronto、Ontario、Canada");
+    } finally {
+      COPY.listSeparator = english;
+    }
   });
 
   it("selects with the keyboard", async () => {
