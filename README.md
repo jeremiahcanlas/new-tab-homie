@@ -1,18 +1,17 @@
 # Homie Dashboard
 
-A fast, minimalist new tab dashboard built with React + Vite + TypeScript and Tailwind CSS. Transform your browser's new tab into a personalized workspace with intelligent greetings, real-time weather, and daily motivation.
+A fast, minimalist new tab page built with React, TypeScript, Vite and Tailwind CSS. The background follows your sky, and the sun or moon moves along an arc from one end of your day to the other.
 
 ---
 
 ## Features
 
-- **Smart Greetings** - Personalized time-based messages
-- **Real-time Weather** - Current weather conditions and temperature based on location
-- **Location Display** - Shows your current city and region
-- **Daily Motivation** - Random motivational quotes
-- **Persistent Preferences** - Your settings are saved locally across sessions
-- **Responsive Design** - Optimized for various desktop screen sizes
-- **Lightning Fast** - Built with Vite for instant loading and optimal performance
+- **Sun path** - A sky that changes with the time of day and the weather, with sunrise and sunset times
+- **Weather** - From your device location or a city you choose; it says what to do when neither works
+- **Greeting, date and clock** - 12 or 24 hour
+- **Search with recent searches** - Your last 5 searches from this page, using Chrome's search engine
+- **Quotes** - Optional, a new one per tab
+- **Local only** - Settings and search history stay in your browser
 
 ---
 
@@ -35,50 +34,16 @@ Replace your cluttered new tab page with a clean, functional dashboard that prov
 
 ## Getting Started
 
-### Prerequisites
-
-Ensure you have **Node.js v20.19.4** installed:
+You need **Node.js 22** (see `.nvmrc`; run `nvm use`).
 
 ```bash
-node -v
+git clone https://github.com/jeremiahcanlas/new-tab-homie.git
+cd new-tab-homie
+npm install
+npm run dev
 ```
 
-If you need to install or switch Node.js versions, use nvm:
-
-```bash
-nvm install 20.19.4
-nvm use 20.19.4
-```
-
-### Installation
-
-1. **Clone the repository**
-
-   ```bash
-   git clone https://github.com/jeremiahcanlas/new-tab-homie.git
-   cd new-tab-homie
-   ```
-
-2. **Install dependencies**
-
-   ```bash
-   npm install
-   # or if you prefer yarn
-   yarn install
-   ```
-
-3. **Start development server**
-
-   ```bash
-   npm run dev
-   ```
-
-   Open your browser and navigate to `http://localhost:5173`
-
-4. **Build for production**
-   ```bash
-   npm run build
-   ```
+To try it as an extension: `npm run build`, open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and pick `dist/`.
 
 ---
 
@@ -90,38 +55,62 @@ You can download it [here](https://chromewebstore.google.com/detail/new-tab-homi
 
 ### Configuration
 
-The dashboard automatically detects your location for weather and greetings. On first visit, you may be prompted to allow location access for the best experience.
+Open settings with the gear. The weather uses your device location by default; choose a city to use that instead.
 
 ---
 
 ## Development
 
-### Available Scripts
+### Scripts
 
 ```bash
-npm run dev          # Start development server
-npm run build        # Build for production
-npm run preview      # Preview production build
-npm run lint         # Run ESLint
-npm run test         # Run vitest for testing
+npm run dev           # Development server
+npm run build         # Type check and production build
+npm run check:bundle  # Fail if first-load JavaScript is over budget
+npm run lint          # ESLint
+npm run test          # Vitest
 ```
 
-### Project Structure
+### Releases
+
+Releases are made by [release-please](https://github.com/googleapis/release-please) from [conventional commit](https://www.conventionalcommits.org) messages; don't bump the version by hand.
+
+1. Merge work into `main` with conventional commit messages. The prefix decides the bump: `fix:` → patch, `feat:` → minor, `feat!:` or a `BREAKING CHANGE:` footer → major (minor while the version is below 1.0). `chore:`, `docs:`, `ci:`, `refactor:`, `test:` don't trigger a release.
+2. release-please opens, and keeps updating, a **Release PR** titled `chore(main): release X.Y.Z` that shows the next version and the changelog.
+3. Merge the Release PR when you want to ship. That updates `package.json`, `package-lock.json`, `public/manifest.json` and `CHANGELOG.md`, tags `vX.Y.Z`, publishes a GitHub Release and attaches `new-tab-homie-vX.Y.Z.zip` (the built `dist/`) for the Chrome Web Store.
+
+To force a version, push an empty commit with a `Release-As: 1.0.0` footer. Settings are in `release-please-config.json`; the current version is in `.release-please-manifest.json`. After a release, merge `main` back into `develop` so it picks up the version commit.
+
+### Project structure
 
 ```
-homie-dashboard/
-├── src/
-│   ├── components/    # Dashboard components
-│   ├── context/       # React Context providers for state management
-│   ├── data/          # Static data files and constants
-│   ├── hooks/         # Custom React hooks
-│   ├── services/      # API calls and external service integrations
-│   ├── test/          # Test setup
-│   ├── types/         # TypeScript type definitions
-│   └── App.tsx        # Main application component
-├── public/            # Static assets
-└── dist/              # Production build output
+src/
+├── config/     # All UI text (copy.ts)
+├── data/       # Greetings, quotes, weather descriptions
+├── greeting/   # Greeting
+├── lib/        # Storage, migration, time
+├── quote/      # Quote
+├── search/     # Search bar and history
+├── settings/   # Settings panel and city search
+├── sky/        # Sky background and sun arc
+└── weather/    # Location, forecast and the weather line
 ```
+
+Tests sit beside the files they test.
+
+### Dev preview panel
+
+`npm run dev` shows a panel (bottom left) for previewing weather states, conditions and times of day, and for filling or resetting saved data. It lives in `src/dev/` and is left out of production builds; `npm run check:bundle` fails if it ever slips in.
+
+### Conventions
+
+- **Saved data** goes through a typed entry in `lib/entries.ts`, read with `useStoredValue`. That also keeps open tabs in sync. Do not rename `username`, `useCelsius`, `twelveHourMode`, `enableSearch` or `enableQuote`: users already have them.
+- **Text** lives in `config/copy.ts`.
+- **Sky colours** are the `--sky-*` variables in `index.css`. `sky/contrast.test.ts` fails if white text would be hard to read on one.
+- **First paint:** `public/boot.js` paints the sky before the app loads, from the schedule saved by `sky/useRememberSky.ts`. The stylesheet is linked in `index.html` for the same reason.
+- **Speed:** first-load JavaScript is capped at 90 kB gzipped. The settings panel loads on first use.
+- **File names** must differ by more than letter case (`greeting.ts` and `Greeting.tsx` collide on macOS).
+- **Permissions:** adding one to `manifest.json` can disable the extension for existing users until they approve it.
 
 ---
 
@@ -139,9 +128,9 @@ Contributions are welcome! Please feel free to submit a Pull Request. For major 
 
 ## Acknowledgments
 
-- Weather data provided by [Open-Meteo Weather Forecast API](https://open-meteo.com/en/docs)
-- Reverse geolocation provided by [Nominatim API](https://nominatim.org/)
-- SVGS from [SVGRepo](https://www.svgrepo.com/)
+- Weather and city search by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0; the free service is for [non-commercial use](https://open-meteo.com/en/terms))
+- Place names from [GeoNames](https://www.geonames.org/)
+- Icons by [Lucide](https://lucide.dev/), type by [Figtree](https://github.com/erikdkennedy/figtree)
 
 ---
 

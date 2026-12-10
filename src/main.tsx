@@ -1,14 +1,21 @@
-import { StrictMode } from "react";
+import "@fontsource-variable/figtree/wght.css";
+import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import "./index.css";
-import App from "./App.tsx";
+import App from "./App";
+import { migrateStorage } from "./lib/migrate";
 
-async function init() {
-  createRoot(document.getElementById("root")!).render(
-    <StrictMode>
-      <App />
-    </StrictMode>
-  );
-}
+const root = document.getElementById("root");
+if (!root) throw new Error("index.html is missing the #root element");
 
-init();
+migrateStorage();
+
+// The condition is fixed at build time, so production drops the preview panel entirely.
+const Page = import.meta.env.DEV ? lazy(() => import("./dev/DevApp")) : App;
+
+createRoot(root).render(
+  <StrictMode>
+    <Suspense fallback={null}>
+      <Page />
+    </Suspense>
+  </StrictMode>
+);
