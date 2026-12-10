@@ -2,10 +2,12 @@ type DevSelectProps<Value extends string> = {
   label: string;
   value: Value;
   options: readonly Value[];
+  /** How an option reads, when its value is not enough. */
+  nameOption?: (value: Value) => string;
   onChange: (value: Value) => void;
 };
 
-export function DevSelect<Value extends string>({ label, value, options, onChange }: DevSelectProps<Value>) {
+export function DevSelect<Value extends string>({ label, value, options, nameOption, onChange }: DevSelectProps<Value>) {
   return (
     <label>
       {label}
@@ -18,7 +20,7 @@ export function DevSelect<Value extends string>({ label, value, options, onChang
       >
         {options.map((option) => (
           <option key={option} value={option}>
-            {option}
+            {nameOption?.(option) ?? option}
           </option>
         ))}
       </select>

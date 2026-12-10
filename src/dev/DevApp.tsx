@@ -1,11 +1,12 @@
 // Development only: main.tsx loads this when `import.meta.env.DEV` is true, so
 // none of this folder is part of a production build.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import App from "../App";
 import { useNow } from "../lib/time";
 import "./dev.css";
 import { DevSelect } from "./DevSelect";
-import { CONDITION_CODES, LIVE_CONTROLS, toPreview, WEATHER_CHOICES } from "./preview";
+import { chosenLanguage, LANGUAGE_CHOICES, nameLanguage, switchLanguage } from "./language";
+import { CONDITION_CODES, LIVE_CONTROLS, loadControls, saveControls, toPreview, WEATHER_CHOICES } from "./preview";
 import type { DevControls } from "./preview";
 import { fillSampleData, resetSavedData } from "./sampleData";
 
@@ -19,7 +20,8 @@ const formatMinutes = (minutes: number) =>
   `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 
 export default function DevApp() {
-  const [controls, setControls] = useState(LIVE_CONTROLS);
+  const [controls, setControls] = useState(loadControls);
+  useEffect(() => saveControls(controls), [controls]);
   const now = useNow();
   const update = (change: Partial<DevControls>) => setControls((current) => ({ ...current, ...change }));
   const isSample = controls.weather === "forecast" || controls.weather === "stale";
@@ -28,9 +30,16 @@ export default function DevApp() {
     <>
       <App preview={toPreview(controls, now)} />
 
-      <details className="dev-panel" open>
+      <details className="dev-panel" lang="en" open>
         <summary>Dev preview</summary>
 
+        <DevSelect
+          label="Language"
+          value={chosenLanguage(window.location.search)}
+          options={LANGUAGE_CHOICES}
+          nameOption={nameLanguage}
+          onChange={switchLanguage}
+        />
         <DevSelect label="Weather" value={controls.weather} options={WEATHER_CHOICES} onChange={(weather) => update({ weather })} />
         <DevSelect label="Condition" value={controls.condition} options={CONDITIONS} onChange={(condition) => update({ condition, weather: isSample ? controls.weather : "forecast" })} />
 

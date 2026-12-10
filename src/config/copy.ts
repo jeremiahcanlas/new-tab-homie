@@ -11,7 +11,7 @@ export type { Messages };
 
 export const TRANSLATIONS = { en, es, fr, de, "pt-BR": ptBR, ja, "zh-CN": zhCN } satisfies Record<string, Messages>;
 
-type Locale = keyof typeof TRANSLATIONS;
+export type Locale = keyof typeof TRANSLATIONS;
 
 const LOCALE_BY_LANGUAGE: Partial<Record<string, Locale>> = {
   en: "en",
@@ -35,7 +35,7 @@ export function pickLocale(preferred: readonly string[]): Locale {
   return "en";
 }
 
-// In development, `?lang=de` previews a translation without changing the browser's language.
+// In development, `?lang=de` (or the dev panel) previews a translation without changing the browser's language.
 const requested = import.meta.env.DEV ? new URLSearchParams(window.location.search).get("lang") : null;
 
 export const LOCALE = pickLocale(requested ? [requested] : navigator.languages);
