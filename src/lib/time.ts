@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { COPY } from "../config/copy";
+import { COPY, LOCALE } from "../config/copy";
 
 export const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
@@ -31,13 +31,14 @@ export function formatTime(date: Date, twelveHour: boolean, timeZone?: string): 
 }
 
 export function formatDate(date: Date): string {
-  return date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+  return date.toLocaleDateString(LOCALE, { weekday: "long", month: "long", day: "numeric" });
 }
 
+const relativeTime = new Intl.RelativeTimeFormat(LOCALE, { numeric: "always" });
+
 export function formatAge(ms: number): string {
-  const { justNow, ago } = COPY.age;
-  if (ms < MINUTE_MS) return justNow;
-  if (ms < HOUR_MS) return ago(Math.floor(ms / MINUTE_MS), "minute");
-  if (ms < DAY_MS) return ago(Math.floor(ms / HOUR_MS), "hour");
-  return ago(Math.floor(ms / DAY_MS), "day");
+  if (ms < MINUTE_MS) return COPY.age.justNow;
+  if (ms < HOUR_MS) return relativeTime.format(-Math.floor(ms / MINUTE_MS), "minute");
+  if (ms < DAY_MS) return relativeTime.format(-Math.floor(ms / HOUR_MS), "hour");
+  return relativeTime.format(-Math.floor(ms / DAY_MS), "day");
 }

@@ -25,11 +25,11 @@ const describeForecast = ({ forecast, cityName }: ReadyState, useCelsius: boolea
   const feelsLike = toDisplayTemperature(forecast.feelsLikeC, useCelsius);
   return [
     [`${temperature}°`, describeWeather(forecast.weatherCode)].filter(Boolean).join(" "),
-    feelsLike === temperature ? undefined : `${COPY.weather.feelsLike} ${feelsLike}°`,
+    feelsLike === temperature ? undefined : COPY.weather.feelsLike(`${feelsLike}°`),
     cityName,
   ]
     .filter(Boolean)
-    .join(", ");
+    .join(COPY.listSeparator);
 };
 
 const WeatherIcon = ({ forecast }: { forecast: ReadyState["forecast"] }) => {
@@ -41,7 +41,12 @@ const Age = ({ since }: { since: number }) => {
   // Re-renders each minute so the age stays current. The age itself uses the
   // exact time, because useNow rounds down to the minute.
   useNow();
-  return <span>, {formatAge(Date.now() - since)}</span>;
+  return (
+    <span>
+      {COPY.listSeparator}
+      {formatAge(Date.now() - since)}
+    </span>
+  );
 };
 
 type WeatherLineProps = {

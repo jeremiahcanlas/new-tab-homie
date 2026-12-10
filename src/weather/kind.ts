@@ -1,4 +1,4 @@
-import weatherType from "../data/weatherType.json";
+import { COPY } from "../config/copy";
 
 export type WeatherKind = "clear" | "partly" | "cloudy" | "fog" | "rain" | "snow" | "storm";
 
@@ -15,14 +15,14 @@ const CODE_RANGES: ReadonlyArray<readonly [from: number, to: number, kind: Weath
   [95, 99, "storm"],
 ];
 
-const descriptions: Partial<Record<string, string>> = weatherType;
+const descriptions: Partial<Record<string, string>> = COPY.weatherDescriptions;
 
 export function getWeatherKind(code: number): WeatherKind {
   return CODE_RANGES.find(([from, to]) => code >= from && code <= to)?.[2] ?? "cloudy";
 }
 
 export function describeWeather(code: number): string | undefined {
-  return descriptions[String(code)]?.toLowerCase();
+  return descriptions[String(code)];
 }
 
 export function isGreySky(code: number): boolean {

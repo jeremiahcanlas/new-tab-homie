@@ -1,7 +1,7 @@
 import { Dialog } from "radix-ui";
 import { useId } from "react";
 import type { RefObject } from "react";
-import { COPY } from "../config/copy";
+import { COPY, CREDITS } from "../config/copy";
 import {
   chosenCity,
   enableQuote,
@@ -41,7 +41,7 @@ export default function SettingsPanel({ open, onOpenChange, focusCity, returnFoc
   const [isQuoteOn, setQuoteOn] = useStoredValue(enableQuote);
   const [history, setHistory] = useStoredValue(searchHistory);
   const nameId = useId();
-  const { settings, credits } = COPY;
+  const { settings } = COPY;
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -106,8 +106,8 @@ export default function SettingsPanel({ open, onOpenChange, focusCity, returnFoc
           </button>
 
           <p className="mt-auto text-sm">
-            {settings.creditWeather} <CreditLink {...credits.openMeteo} />, {settings.creditPlaces}{" "}
-            <CreditLink {...credits.geoNames} />
+            {settings.creditWeather} <CreditLink {...CREDITS.openMeteo} />, {settings.creditPlaces}{" "}
+            <CreditLink {...CREDITS.geoNames} />
           </p>
         </Dialog.Content>
       </Dialog.Portal>

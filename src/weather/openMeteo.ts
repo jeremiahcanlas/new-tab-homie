@@ -1,3 +1,4 @@
+import { LOCALE } from "../config/copy";
 import { isNumber, isNumberList, isRecord, isTimeZone } from "../lib/guards";
 import type { City, Coordinates, Forecast } from "./types";
 
@@ -76,7 +77,7 @@ export async function fetchForecast({ lat, lon }: Coordinates, signal?: AbortSig
 }
 
 export async function searchCities(query: string, signal?: AbortSignal): Promise<City[]> {
-  const params = { name: query, count: String(MAX_CITY_RESULTS), language: "en", format: "json" };
+  const params = { name: query, count: String(MAX_CITY_RESULTS), language: LOCALE.split("-")[0], format: "json" };
   const body = await getJson(CITY_SEARCH_URL, params, signal);
   return isRecord(body) && Array.isArray(body.results) ? body.results.flatMap(toCity) : [];
 }
