@@ -30,7 +30,7 @@ const SunOrMoon = ({ isDaytime, progress }: { isDaytime: boolean; progress: numb
     </g>
   ) : (
     // A crescent, drawn from the moon's centre.
-    <path className="fill-moon" transform={`translate(${x} ${y})`} d="M1 -2.6 A2.8 2.8 0 1 0 2.6 1 A2.2 2.2 0 0 1 1 -2.6Z" />
+    <path className="fill-moon" transform={`translate(${x} ${y})`} d="M1 -2.6 A2.8 2.8 0 1 0 2.6 1 A2.2 2.2 0 1 1 1 -2.6Z" />
   );
 };
 
