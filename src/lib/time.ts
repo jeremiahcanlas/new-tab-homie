@@ -3,7 +3,7 @@ import { COPY } from "../config/copy";
 
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
-const DAY_MS = 24 * HOUR_MS;
+export const DAY_MS = 24 * HOUR_MS;
 const TICK_MS = 1_000;
 
 const subscribeToTicks = (onTick: () => void) => {
