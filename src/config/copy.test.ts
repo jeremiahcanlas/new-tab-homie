@@ -39,6 +39,12 @@ it("does not wish Japanese readers good afternoon in the morning", () => {
   expect([...earlyMorning, ...morning].filter((greeting) => greeting.startsWith("こんにちは"))).toEqual([]);
 });
 
+// Chrome does not fall back from one Portuguese to the other, so both need their own file.
+it("describes the extension in European Portuguese too", () => {
+  const { extDescription } = JSON.parse(readFileSync("public/_locales/pt_PT/messages.json", "utf8"));
+  expect(extDescription.message.length).toBeLessThanOrEqual(MAX_STORE_DESCRIPTION);
+});
+
 describe.each(Object.entries(TRANSLATIONS))("%s translation", (locale, messages) => {
   it("marks the name in every greeting as optional", () => {
     Object.values(messages.greetings)
