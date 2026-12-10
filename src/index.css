@@ -30,6 +30,16 @@
   --color-moon: #dfe6ff;
 }
 
+/*
+ * Chrome adds `body { font-family: <system font>; font-size: 75% }` to every extension page,
+ * but not to web pages, so the dev server never shows it. Its rule is in no cascade layer and
+ * would beat anything in @layer base: this one stays outside the layers and outranks it.
+ */
+html body {
+  font-family: var(--font-sans);
+  font-size: 100%;
+}
+
 @layer base {
   /*
    * Before the app runs, public/boot.js sets data-sky on <html> to paint the sky.
@@ -155,6 +165,18 @@
 
   .search-field input {
     @apply min-w-0 flex-1 bg-transparent;
+  }
+
+  /*
+   * The focus ring goes round the whole pill, not the square text box inside it. Both rules
+   * use :has, so a browser without it keeps the text box's own ring.
+   */
+  .search-field:has(input:focus-visible) {
+    @apply outline-2 outline-offset-2 outline-white;
+  }
+
+  .search-field:has(input:focus-visible) input {
+    @apply outline-none;
   }
 
   .option-list {
