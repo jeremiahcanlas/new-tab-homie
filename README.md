@@ -100,7 +100,7 @@ Tests sit beside the files they test.
 
 ### Dev preview panel
 
-`npm run dev` shows a panel (bottom left) for previewing weather states, conditions and times of day, and for filling or resetting saved data. It lives in `src/dev/` and is left out of production builds; `npm run check:bundle` fails if it ever slips in.
+`npm run dev` shows a panel (bottom left) for previewing languages, weather states, conditions and times of day, and for filling or resetting saved data. It lives in `src/dev/` and is left out of production builds; `npm run check:bundle` fails if it ever slips in.
 
 ### Conventions
 

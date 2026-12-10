@@ -1,4 +1,5 @@
 import type { AppPreview } from "../App";
+import { isRecord } from "../lib/guards";
 import type { WeatherState } from "../weather/useWeather";
 
 export const WEATHER_CHOICES = [
@@ -31,6 +32,30 @@ export type DevControls = {
 };
 
 export const LIVE_CONTROLS: DevControls = { weather: "live", condition: "clear", showCity: false, minutes: null };
+
+const STORAGE_KEY = "devControls";
+
+const isDevControls = (value: unknown): value is DevControls =>
+  isRecord(value) &&
+  WEATHER_CHOICES.some((choice) => choice === value.weather) &&
+  typeof value.condition === "string" &&
+  value.condition in CONDITION_CODES &&
+  typeof value.showCity === "boolean" &&
+  (value.minutes === null || typeof value.minutes === "number");
+
+/** The panel's settings are kept for this tab, so they survive the reload a language switch needs. */
+export function loadControls(): DevControls {
+  try {
+    const saved: unknown = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "null");
+    return isDevControls(saved) ? saved : LIVE_CONTROLS;
+  } catch {
+    return LIVE_CONTROLS;
+  }
+}
+
+export function saveControls(controls: DevControls): void {
+  sessionStorage.setItem(STORAGE_KEY, JSON.stringify(controls));
+}
 
 const SAMPLE_CITY = "Toronto";
 const SAMPLE_SUNRISE_HOUR = 7;

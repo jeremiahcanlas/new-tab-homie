@@ -6,12 +6,15 @@ import { readEntry } from "../lib/storage";
 import { fetchForecast } from "../weather/openMeteo";
 import { requestPosition } from "../weather/position";
 import DevApp from "./DevApp";
+import { switchLanguage } from "./language";
 
 vi.mock("../weather/openMeteo", () => ({ fetchForecast: vi.fn(), searchCities: vi.fn() }));
+vi.mock("./language", async (original) => ({ ...(await original()), switchLanguage: vi.fn() }));
 vi.mock("../weather/position", () => ({ requestPosition: vi.fn() }));
 
 beforeEach(() => {
   vi.resetAllMocks();
+  sessionStorage.clear();
   vi.mocked(requestPosition).mockReturnValue(new Promise(() => {}));
 });
 
@@ -37,6 +40,24 @@ describe("DevApp", () => {
     fireEvent.change(screen.getByRole("slider", { name: /Time of day/ }), { target: { value: "0" } });
     expect(screen.getByText("00:00")).toBeInTheDocument();
     expect(container.querySelector(".sky")).toHaveAttribute("data-sky", "night");
+  });
+
+  it("offers every translation, named in English", async () => {
+    render(<DevApp />);
+    const picker = screen.getByRole("combobox", { name: "Language" });
+    expect([...picker.querySelectorAll("option")].map((option) => option.textContent)).toEqual([
+      "Browser's language", "English", "Spanish", "French", "German", "Brazilian Portuguese", "Japanese", "Chinese (China)",
+    ]);
+    await choose("Language", "de");
+    expect(switchLanguage).toHaveBeenCalledWith("de");
+  });
+
+  it("keeps its settings when the page reloads for a new language", async () => {
+    const { unmount } = render(<DevApp />);
+    await choose("Weather", "failed");
+    unmount();
+    render(<DevApp />);
+    expect(screen.getByRole("combobox", { name: "Weather" })).toHaveValue("failed");
   });
 
   it("fills sample data", async () => {
