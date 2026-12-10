@@ -30,9 +30,9 @@ describe("SunArc", () => {
     expect(labels(container)).toEqual(["Sunset 4:40", "Sunrise 7:39"]);
   });
 
-  it("has no labels without sun times", () => {
+  it("keeps the label row without sun times, so nothing moves when they arrive", () => {
     const { container } = showArc({ phase: "day", isDaytime: true, progress: 0.5 });
-    expect(labels(container)).toEqual([]);
+    expect(container.querySelector(".arc-labels")).toBeEmptyDOMElement();
   });
 });
 

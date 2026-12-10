@@ -53,12 +53,15 @@ export function SunArc({ daylight, timeZone, twelveHour, children }: SunArcProps
         </svg>
         <div className="arc-content">{children}</div>
       </div>
-      {arcStart !== undefined && arcEnd !== undefined && (
-        <p className="arc-labels">
-          <span>{label(isDaytime ? sunrise : sunset, arcStart)}</span>
-          <span>{label(isDaytime ? sunset : sunrise, arcEnd)}</span>
-        </p>
-      )}
+      {/* Always rendered: the row holds its height until sun times are known. */}
+      <p className="arc-labels">
+        {arcStart !== undefined && arcEnd !== undefined && (
+          <>
+            <span>{label(isDaytime ? sunrise : sunset, arcStart)}</span>
+            <span>{label(isDaytime ? sunset : sunrise, arcEnd)}</span>
+          </>
+        )}
+      </p>
     </div>
   );
 }

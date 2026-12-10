@@ -109,15 +109,16 @@
   }
 
   .arc-labels {
-    @apply flex justify-between px-2 pt-2 text-sm;
+    @apply flex min-h-7 justify-between px-2 pt-2 text-sm;
   }
 
   .clock {
     @apply text-[clamp(4.5rem,min(18vw,22vh),10rem)] leading-none font-extralight tracking-tight tabular-nums;
   }
 
+  /* Narrow windows wrap the buttons onto a second row, so both rows are reserved there. */
   .weather-line {
-    @apply flex min-h-9 flex-wrap items-center justify-center gap-2 text-lg;
+    @apply flex min-h-16 flex-wrap content-center items-center justify-center gap-2 text-lg sm:min-h-9;
   }
 
   .chip-button {
