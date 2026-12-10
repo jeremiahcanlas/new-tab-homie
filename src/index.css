@@ -167,6 +167,18 @@ html body {
     @apply min-w-0 flex-1 bg-transparent;
   }
 
+  /*
+   * The focus ring goes round the whole pill, not the square text box inside it. Both rules
+   * use :has, so a browser without it keeps the text box's own ring.
+   */
+  .search-field:has(input:focus-visible) {
+    @apply outline-2 outline-offset-2 outline-white;
+  }
+
+  .search-field:has(input:focus-visible) input {
+    @apply outline-none;
+  }
+
   .option-list {
     @apply flex flex-col rounded-xl bg-panel p-1 text-left;
   }
