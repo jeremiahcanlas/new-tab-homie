@@ -108,6 +108,7 @@ Tests sit beside the files they test.
 - **Text** lives in `config/locales/`, one file per language; `config/copy.ts` picks one from the browser's languages. English (`en.ts`) defines the shape the others must match. The store summary is separate, in `public/_locales/`. To preview a language in development, add `?lang=de` to the address.
 - **Sky colours** are the `--sky-*` variables in `index.css`. `sky/contrast.test.ts` fails if white text would be hard to read on one.
 - **First paint:** `public/boot.js` paints the sky before the app loads, from the schedule saved by `sky/useRememberSky.ts`. The stylesheet is linked in `index.html` for the same reason.
+- **Extension vs web page:** Chrome styles extension pages differently from web pages (system font, smaller text; overridden in `index.css`). Check visual changes by loading `dist/` as an unpacked extension, not only with `npm run dev`.
 - **Speed:** first-load JavaScript is capped at 90 kB gzipped. The settings panel loads on first use.
 - **File names** must differ by more than letter case (`greeting.ts` and `Greeting.tsx` collide on macOS).
 - **Permissions:** adding one to `manifest.json` can disable the extension for existing users until they approve it.
