@@ -46,7 +46,11 @@ export function SearchBar() {
       setHighlighted(step === 1 ? 0 : matches.length - 1);
       return;
     }
-    setHighlighted((current) => (current + step + matches.length) % matches.length);
+    setHighlighted((current) => {
+      // Up from the text box goes to the last entry, not the one before it.
+      if (current === NOTHING_HIGHLIGHTED && step === -1) return matches.length - 1;
+      return (current + step + matches.length) % matches.length;
+    });
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {

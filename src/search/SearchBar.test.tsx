@@ -50,6 +50,14 @@ describe("SearchBar", () => {
     expect(runSearch).toHaveBeenCalledWith("banana bread");
   });
 
+  it("starts at the last entry on ArrowUp when nothing is highlighted", async () => {
+    writeEntry(searchHistory, ["weather radar", "banana bread", "flights"]);
+    render(<SearchBar />);
+    await userEvent.click(input());
+    await userEvent.keyboard("{ArrowUp}");
+    expect(screen.getByRole("option", { name: "flights" })).toHaveAttribute("aria-selected", "true");
+  });
+
   it("runs an entry on click", async () => {
     render(<SearchBar />);
     await userEvent.click(input());
