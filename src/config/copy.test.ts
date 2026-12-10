@@ -1,5 +1,8 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { pickLocale, TRANSLATIONS } from "./copy";
+
+const MAX_STORE_DESCRIPTION = 132;
 
 describe("pickLocale", () => {
   it.each([
@@ -22,10 +25,17 @@ describe("pickLocale", () => {
   });
 });
 
-describe.each(Object.entries(TRANSLATIONS))("%s translation", (_locale, messages) => {
+describe.each(Object.entries(TRANSLATIONS))("%s translation", (locale, messages) => {
   it("marks the name in every greeting as optional", () => {
     Object.values(messages.greetings)
       .flat()
       .forEach((greeting) => expect(greeting).toMatch(/^[^[\]{}]*\[[^[\]{}]*\{\{name\}\}[^[\]{}]*\][^[\]{}]*$/));
+  });
+
+  it("has a store description Chrome will accept", () => {
+    const folder = locale.replace("-", "_");
+    const { extDescription } = JSON.parse(readFileSync(`public/_locales/${folder}/messages.json`, "utf8"));
+    expect(extDescription.message.length).toBeGreaterThan(0);
+    expect(extDescription.message.length).toBeLessThanOrEqual(MAX_STORE_DESCRIPTION);
   });
 });
