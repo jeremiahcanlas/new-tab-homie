@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.16.0](https://github.com/jeremiahcanlas/new-tab-homie/compare/v0.15.0...v0.16.0) (2026-12-10)
+
+
+### Features
+
+* add extension icons ([8eec7f4](https://github.com/jeremiahcanlas/new-tab-homie/commit/8eec7f480375d1a47fa6eafd97364e96d7b841e8))
+* language picker in the development panel ([a8faee1](https://github.com/jeremiahcanlas/new-tab-homie/commit/a8faee103d55447ed96e9803323aafb640f96001))
+* more greetings for each time of day ([581ae32](https://github.com/jeremiahcanlas/new-tab-homie/commit/581ae3274f9d00083745f3ab8db0318c43cefd81))
+* new favicon ([b3d7cfc](https://github.com/jeremiahcanlas/new-tab-homie/commit/b3d7cfc0b031645707bba8ff658086b690181bf7))
+* new logo, icons and store images ([ea3e855](https://github.com/jeremiahcanlas/new-tab-homie/commit/ea3e8555d17742ba1784b7445cf9b7c8a2ec6eab))
+* show the page in the browser's language ([992d6ea](https://github.com/jeremiahcanlas/new-tab-homie/commit/992d6ea85a10be4b1297c8a5dc2d2a00498774cd))
+* translate the store summary ([63b5820](https://github.com/jeremiahcanlas/new-tab-homie/commit/63b58206c1aec1931e059fbb407aab7501e50cec))
+* translations and everyday greetings ([47a09b2](https://github.com/jeremiahcanlas/new-tab-homie/commit/47a09b2df87b743fdb31c204e30f86d670cea31f))
+
+
+### Bug Fixes
+
+* choose the right Chinese for Hong Kong and Taiwan readers ([3443e85](https://github.com/jeremiahcanlas/new-tab-homie/commit/3443e851fe8b7d4471a116e9926a23487ac1d700))
+* Chrome overrode the page font inside the extension ([d54d76f](https://github.com/jeremiahcanlas/new-tab-homie/commit/d54d76fc6aa5d1de6e790e1feffcd99a2b062e80))
+* keep the weather icon beside long text ([e232410](https://github.com/jeremiahcanlas/new-tab-homie/commit/e2324103aa0645f1292ae4a7f05b9587b3635671))
+* no good afternoon greeting on Japanese mornings ([2b91c7f](https://github.com/jeremiahcanlas/new-tab-homie/commit/2b91c7f20e3bdccd19919ac22b3621541aacd352))
+* page font and display inside the extension ([a2cc39b](https://github.com/jeremiahcanlas/new-tab-homie/commit/a2cc39be4f7b0d6b37be4b7441af5aed2765c8bf))
+* plain, everyday greetings ([27230f3](https://github.com/jeremiahcanlas/new-tab-homie/commit/27230f3a08ff07147ae0c4ea839b3749ee85fa08))
+* reset also forgets the dev panel's settings ([a8349ae](https://github.com/jeremiahcanlas/new-tab-homie/commit/a8349ae817c03803ece700db98bbd0f60837b975))
+* round the search box focus outline ([444e4ae](https://github.com/jeremiahcanlas/new-tab-homie/commit/444e4ae67a36384ee337f52565cba5cd8e5ea0ca))
+* store summary for European Portuguese ([70da804](https://github.com/jeremiahcanlas/new-tab-homie/commit/70da8040a8ab35423e0b49b010f5ddba79ab8747))
+* sun glow was cut off at sunrise and sunset ([652396c](https://github.com/jeremiahcanlas/new-tab-homie/commit/652396c8b761caac995aa97fd098b03623cf28e2))
+* use the language's separator in settings ([5b8a40a](https://github.com/jeremiahcanlas/new-tab-homie/commit/5b8a40abec4ec2dc77b25534eb97af86cd5ebb8a))
+
 ## [0.15.0](https://github.com/jeremiahcanlas/new-tab-homie/compare/v0.14.0...v0.15.0) (2026-12-10)
 
 
