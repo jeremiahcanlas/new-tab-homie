@@ -148,6 +148,12 @@ describe("useWeather", () => {
     await waitFor(() => expect(result.current.state).toMatchObject({ forecast: { temperatureC: 3 } }));
   });
 
+  it("shows weather just west of Greenwich, where the longitude rounds to -0.00", async () => {
+    writeEntry(chosenCity, { name: "Greenwich", lat: 51.48, lon: -0.001 });
+    const { result } = renderHook(() => useWeather());
+    await waitFor(() => expect(result.current.state.status).toBe("ready"));
+  });
+
   it("still shows weather when storage cannot be written", async () => {
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new DOMException("full", "QuotaExceededError");

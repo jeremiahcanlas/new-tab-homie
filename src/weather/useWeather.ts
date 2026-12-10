@@ -15,8 +15,11 @@ export type WeatherState =
   | { status: "no-location-chosen" }
   | { status: "failed" };
 
+// `|| 0` turns -0 into 0. Without it a key built as "-0.00" is read back and rebuilt as "0.00".
+const toKeyPart = (degrees: number) => (Number(degrees.toFixed(2)) || 0).toFixed(2);
+
 /** Two decimals is about 1 km: close enough to share a forecast. */
-const toPlaceKey = ({ lat, lon }: Coordinates) => `${lat.toFixed(2)},${lon.toFixed(2)}`;
+const toPlaceKey = ({ lat, lon }: Coordinates) => `${toKeyPart(lat)},${toKeyPart(lon)}`;
 
 const fromPlaceKey = (key: string): Coordinates => {
   const [lat, lon] = key.split(",").map(Number);
