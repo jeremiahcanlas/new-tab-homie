@@ -61,7 +61,7 @@ export function useWeather(): { state: WeatherState; retry: () => void } {
   const [liveForecast, setLiveForecast] = useState<SavedForecast | null>(null);
 
   const [hasPositionFailed, setHasPositionFailed] = useState(false);
-  const [failedPlaceKey, setFailedPlaceKey] = useState<string | null>(null);
+  const [failure, setFailure] = useState<{ placeKey: string; at: number } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const checkCount = useStalenessChecks();
 
@@ -108,10 +108,10 @@ export function useWeather(): { state: WeatherState; retry: () => void } {
         const result = { ...place, forecast, fetchedAt: Date.now() };
         writeEntry(savedForecast, result);
         setLiveForecast(result);
-        setFailedPlaceKey(null);
+        setFailure(null);
       },
       () => {
-        if (!controller.signal.aborted) setFailedPlaceKey(placeKey);
+        if (!controller.signal.aborted) setFailure({ placeKey, at: Date.now() });
       }
     );
 
@@ -120,7 +120,7 @@ export function useWeather(): { state: WeatherState; retry: () => void } {
 
   const retry = useCallback(() => {
     setHasPositionFailed(false);
-    setFailedPlaceKey(null);
+    setFailure(null);
     setAttempt((count) => count + 1);
   }, []);
 
@@ -128,15 +128,18 @@ export function useWeather(): { state: WeatherState; retry: () => void } {
     if (!city && !isDeviceOn) return { status: "no-location-chosen" };
     if (!placeKey) return { status: hasPositionFailed ? "no-position" : "finding" };
 
-    const hasFailed = failedPlaceKey === placeKey;
+    const failedAt = failure?.placeKey === placeKey ? failure.at : undefined;
     const match = newestFor(placeKey, [storedForecast, liveForecast]);
-    if (!match) return { status: hasFailed ? "failed" : "finding" };
+    if (!match) return { status: failedAt === undefined ? "finding" : "failed" };
+
+    // Another tab may have saved a newer forecast since this one failed.
+    const isStale = failedAt !== undefined && match.fetchedAt < failedAt;
 
     return {
       status: "ready",
       forecast: match.forecast,
       cityName: city?.name,
-      staleSince: hasFailed ? match.fetchedAt : undefined,
+      staleSince: isStale ? match.fetchedAt : undefined,
     };
   };
 

@@ -154,6 +154,16 @@ describe("useWeather", () => {
     await waitFor(() => expect(result.current.state.status).toBe("ready"));
   });
 
+  it("drops the stale mark when another tab saves a newer forecast", async () => {
+    writeEntry(chosenCity, toronto);
+    writeEntry(savedForecast, saved(toronto, 7, 20 * MINUTE));
+    vi.mocked(fetchForecast).mockRejectedValue(new Error("offline"));
+    const { result } = renderHook(() => useWeather());
+    await waitFor(() => expect(result.current.state).toHaveProperty("staleSince", expect.any(Number)));
+    act(() => writeEntry(savedForecast, saved(toronto, 9, 0)));
+    expect(result.current.state).toMatchObject({ forecast: { temperatureC: 9 }, staleSince: undefined });
+  });
+
   it("still shows weather when storage cannot be written", async () => {
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new DOMException("full", "QuotaExceededError");
