@@ -5,7 +5,7 @@ const PARAM = "lang";
 
 export type LanguageChoice = Locale | "browser";
 
-const isLocale = (value: string): value is Locale => value in TRANSLATIONS;
+const isLocale = (value: string): value is Locale => Object.hasOwn(TRANSLATIONS, value);
 
 export const LANGUAGE_CHOICES: LanguageChoice[] = ["browser", ...Object.keys(TRANSLATIONS).filter(isLocale)];
 

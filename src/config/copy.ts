@@ -39,7 +39,9 @@ export function pickLocale(preferred: readonly string[]): Locale {
     // often lists a bare "zh" after "zh-TW" for that same reader.
     if (isTraditionalChinese(tag)) readsTraditionalChinese = true;
     else if (!(readsTraditionalChinese && tag.toLowerCase() === "zh")) {
-      const locale = LOCALE_BY_LANGUAGE[tag.split("-")[0].toLowerCase()];
+      const language = tag.split("-")[0].toLowerCase();
+      // An own-key check, so "constructor" or "__proto__" does not find Object.prototype.
+      const locale = Object.hasOwn(LOCALE_BY_LANGUAGE, language) ? LOCALE_BY_LANGUAGE[language] : undefined;
       if (locale) return locale;
     }
   }
