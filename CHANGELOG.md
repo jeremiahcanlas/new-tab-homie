@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.1](https://github.com/jeremiahcanlas/new-tab-homie/compare/v0.16.0...v0.16.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* turn a stale forecast's age over on its own minute ([d8373b7](https://github.com/jeremiahcanlas/new-tab-homie/commit/d8373b72534eeef38e07db77ca806e069c22d690))
+
 ## [0.16.0](https://github.com/jeremiahcanlas/new-tab-homie/compare/v0.15.0...v0.16.0) (2026-12-10)
 
 
