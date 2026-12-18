@@ -1,6 +1,6 @@
 # New Tab Homie privacy policy
 
-Last updated: December 10, 2026
+Last updated: December 18, 2026
 
 New Tab Homie replaces Chrome's new tab page. It has no accounts, ads or analytics, and its developer receives none of your data.
 
@@ -10,6 +10,7 @@ New Tab Homie replaces Chrome's new tab page. It has no accounts, ads or analyti
 
 - your device's location (latitude and longitude), or the location of the city you chose
 - what you type into the city search in settings
+- your browser's language, so place names come back in it
 
 As with any web request, Open-Meteo also receives your IP address. Open-Meteo states that its server logs may contain coordinates, are not shared with third parties and are deleted after 90 days. See [Open-Meteo's privacy terms](https://open-meteo.com/en/terms#privacy).
 
