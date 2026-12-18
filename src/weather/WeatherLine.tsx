@@ -34,7 +34,7 @@ const describeForecast = ({ forecast, cityName }: ReadyState, useCelsius: boolea
 
 const WeatherIcon = ({ forecast }: { forecast: ReadyState["forecast"] }) => {
   const Icon = (forecast.isDay ? DAY_ICONS : NIGHT_ICONS)[getWeatherKind(forecast.weatherCode)];
-  return <Icon aria-hidden="true" className="size-5 shrink-0" />;
+  return <Icon aria-hidden="true" className="size-(--weather-icon-size) shrink-0" />;
 };
 
 const Age = ({ since }: { since: number }) => {

@@ -144,12 +144,14 @@ html body {
 
   /* Narrow windows wrap the buttons onto a second row, so both rows are reserved there. */
   .weather-line {
-    @apply flex min-h-16 w-full flex-wrap content-center items-center justify-center gap-2 text-lg sm:min-h-9;
+    --weather-icon-size: --spacing(5);
+    --weather-line-gap: --spacing(2);
+    @apply flex min-h-16 w-full flex-wrap content-center items-center justify-center gap-(--weather-line-gap) text-lg sm:min-h-9;
   }
 
-  /* Lets long text wrap beside the icon instead of dropping to a row below it. */
-  .weather-line > span {
-    @apply max-w-[calc(100%-2rem)];
+  /* Lets long text wrap beside the icon instead of dropping to a row below it. Without an icon it may use the full width. */
+  .weather-line > svg + span {
+    max-width: calc(100% - var(--weather-icon-size) - var(--weather-line-gap));
   }
 
   .chip-button {
