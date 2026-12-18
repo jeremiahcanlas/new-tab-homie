@@ -1,6 +1,6 @@
 import { renderHook, act } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { formatAge, formatDate, formatTime, useNow } from "./time";
+import { formatAge, formatDate, formatTime, useAge, useNow } from "./time";
 
 describe("time formatting", () => {
   const when = new Date("2026-12-09T21:05:00Z");
@@ -40,5 +40,30 @@ describe("useNow", () => {
     act(() => vi.advanceTimersByTime(1_000));
     expect(renders).toBe(2);
     expect(result.current.getMinutes()).toBe(1);
+  });
+});
+
+describe("useAge", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("turns over on the age's own minute and re-renders only when the wording changes", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 9, 12, 0, 30));
+    const fourMinutesTwentyAgo = Date.now() - 4 * 60_000 - 20_000;
+    let renders = 0;
+    const { result } = renderHook(() => {
+      renders += 1;
+      return useAge(fourMinutesTwentyAgo);
+    });
+    expect(result.current).toBe("4 minutes ago");
+
+    // Past the clock's minute (12:01) but still 4 minutes old: no re-render.
+    act(() => vi.advanceTimersByTime(39_000));
+    expect(renders).toBe(1);
+
+    // Exactly 5 minutes old at 12:01:10, not at the next clock minute.
+    act(() => vi.advanceTimersByTime(1_000));
+    expect(result.current).toBe("5 minutes ago");
+    expect(renders).toBe(2);
   });
 });

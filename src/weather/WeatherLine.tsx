@@ -1,7 +1,7 @@
 import { Cloud, CloudFog, CloudLightning, CloudMoon, CloudRain, CloudSnow, CloudSun, Moon, Sun } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { COPY } from "../config/copy";
-import { formatAge, useNow } from "../lib/time";
+import { useAge } from "../lib/time";
 import { describeWeather, getWeatherKind } from "./kind";
 import type { WeatherKind } from "./kind";
 import { toDisplayTemperature } from "./temperature";
@@ -38,13 +38,11 @@ const WeatherIcon = ({ forecast }: { forecast: ReadyState["forecast"] }) => {
 };
 
 const Age = ({ since }: { since: number }) => {
-  // Re-renders each minute so the age stays current. The age itself uses the
-  // exact time, because useNow rounds down to the minute.
-  useNow();
+  const age = useAge(since);
   return (
     <span>
       {COPY.listSeparator}
-      {formatAge(Date.now() - since)}
+      {age}
     </span>
   );
 };
