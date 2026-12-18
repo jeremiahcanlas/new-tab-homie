@@ -12,7 +12,9 @@ export default tseslint.config([
     extends: [
       js.configs.recommended,
       tseslint.configs.recommended,
-      reactHooks.configs['recommended-latest'],
+      // v7 keeps the flat configs under configs.flat; configs['recommended-latest']
+      // is now the legacy eslintrc format, which ESLint 10 can't load.
+      reactHooks.configs.flat['recommended-latest'],
       reactRefresh.configs.vite,
     ],
     languageOptions: {
