@@ -2,7 +2,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 
-const MAX_GZIP_BYTES = 90_000;
+// Raised from 90 KB for React 19.3, which alone adds about 10.6 KB. Raise it on purpose
+// for a planned upgrade like that; an unplanned jump means something new loads up front.
+const MAX_GZIP_BYTES = 95_000;
 const DEVELOPMENT_REACT_MARKER = "Download the React DevTools";
 const DEV_PANEL_MARKER = "dev-panel";
 
