@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.16.2](https://github.com/jeremiahcanlas/new-tab-homie/compare/v0.16.1...v0.16.2) (2026-12-19)
+
+
+### Bug Fixes
+
+* unusual ?lang values no longer break the dev page ([7621192](https://github.com/jeremiahcanlas/new-tab-homie/commit/7621192cadd7d6278f596128a549e83fcd00a887))
+* weather text uses the full width when there is no icon ([dc2345e](https://github.com/jeremiahcanlas/new-tab-homie/commit/dc2345e0f14a208a9dca7f1c44dd9933109e7a41))
+
 ## [0.16.1](https://github.com/jeremiahcanlas/new-tab-homie/compare/v0.16.0...v0.16.1) (2026-12-18)
 
 
