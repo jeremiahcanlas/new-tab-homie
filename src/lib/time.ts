@@ -42,3 +42,12 @@ export function formatAge(ms: number): string {
   if (ms < DAY_MS) return relativeTime.format(-Math.floor(ms / HOUR_MS), "hour");
   return relativeTime.format(-Math.floor(ms / DAY_MS), "day");
 }
+
+/**
+ * How long ago `since` was, worded like "5 minutes ago". The exact time is read in the
+ * store snapshot rather than during render, and React re-renders only when the wording
+ * changes, so an age turns over on its own minute instead of the clock's.
+ */
+export function useAge(since: number): string {
+  return useSyncExternalStore(subscribeToTicks, () => formatAge(Date.now() - since));
+}
