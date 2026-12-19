@@ -76,6 +76,8 @@ export async function fetchForecast({ lat, lon }: Coordinates, signal?: AbortSig
   return toForecast(await getJson(FORECAST_URL, params, signal));
 }
 
+// Place names come back in the page's language and are saved as they are. A chosen city keeps
+// that language if the browser's language changes later, until the user chooses it again.
 export async function searchCities(query: string, signal?: AbortSignal): Promise<City[]> {
   const params = { name: query, count: String(MAX_CITY_RESULTS), language: LOCALE.split("-")[0], format: "json" };
   const body = await getJson(CITY_SEARCH_URL, params, signal);

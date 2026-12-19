@@ -39,7 +39,7 @@ const isDevControls = (value: unknown): value is DevControls =>
   isRecord(value) &&
   WEATHER_CHOICES.some((choice) => choice === value.weather) &&
   typeof value.condition === "string" &&
-  value.condition in CONDITION_CODES &&
+  Object.hasOwn(CONDITION_CODES, value.condition) &&
   typeof value.showCity === "boolean" &&
   (value.minutes === null || typeof value.minutes === "number");
 

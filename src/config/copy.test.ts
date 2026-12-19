@@ -14,6 +14,8 @@ describe("pickLocale", () => {
     [["ja"], "ja"],
     [["sv-SE", "de-AT"], "de"],
     [["sv-SE"], "en"],
+    [["constructor"], "en"],
+    [["__proto__"], "en"],
     [[], "en"],
   ])("reads %j as %s", (preferred, locale) => {
     expect(pickLocale(preferred)).toBe(locale);
