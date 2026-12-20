@@ -1,24 +1,11 @@
-import { Cloud, CloudFog, CloudLightning, CloudMoon, CloudRain, CloudSnow, CloudSun, Moon, Sun } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 import { COPY } from "../config/copy";
-import { useAge } from "../lib/time";
-import { describeWeather, getWeatherKind } from "./kind";
-import type { WeatherKind } from "./kind";
+import { Age } from "./Age";
+import { describeWeather } from "./kind";
 import { toDisplayTemperature } from "./temperature";
 import type { WeatherState } from "./useWeather";
+import { WeatherIcon } from "./WeatherIcon";
 
 type ReadyState = Extract<WeatherState, { status: "ready" }>;
-
-const DAY_ICONS: Record<WeatherKind, LucideIcon> = {
-  clear: Sun,
-  partly: CloudSun,
-  cloudy: Cloud,
-  fog: CloudFog,
-  rain: CloudRain,
-  snow: CloudSnow,
-  storm: CloudLightning,
-};
-const NIGHT_ICONS: Record<WeatherKind, LucideIcon> = { ...DAY_ICONS, clear: Moon, partly: CloudMoon };
 
 const describeForecast = ({ forecast, cityName }: ReadyState, useCelsius: boolean) => {
   const temperature = toDisplayTemperature(forecast.temperatureC, useCelsius);
@@ -30,21 +17,6 @@ const describeForecast = ({ forecast, cityName }: ReadyState, useCelsius: boolea
   ]
     .filter(Boolean)
     .join(COPY.listSeparator);
-};
-
-const WeatherIcon = ({ forecast }: { forecast: ReadyState["forecast"] }) => {
-  const Icon = (forecast.isDay ? DAY_ICONS : NIGHT_ICONS)[getWeatherKind(forecast.weatherCode)];
-  return <Icon aria-hidden="true" className="size-(--weather-icon-size) shrink-0" />;
-};
-
-const Age = ({ since }: { since: number }) => {
-  const age = useAge(since);
-  return (
-    <span>
-      {COPY.listSeparator}
-      {age}
-    </span>
-  );
 };
 
 type WeatherLineProps = {

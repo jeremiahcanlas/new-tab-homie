@@ -1,5 +1,6 @@
 import type { AppPreview } from "../App";
 import { isRecord } from "../lib/guards";
+import { MINUTE_MS } from "../lib/time";
 import type { WeatherState } from "../weather/useWeather";
 
 export const WEATHER_CHOICES = [
@@ -23,9 +24,16 @@ export const CONDITION_CODES = {
   unknown: 999,
 } as const;
 
+type Condition = keyof typeof CONDITION_CODES;
+
+const isCondition = (value: unknown): value is Condition =>
+  typeof value === "string" && Object.hasOwn(CONDITION_CODES, value);
+
+export const CONDITIONS: Condition[] = Object.keys(CONDITION_CODES).filter(isCondition);
+
 export type DevControls = {
   weather: (typeof WEATHER_CHOICES)[number];
-  condition: keyof typeof CONDITION_CODES;
+  condition: Condition;
   showCity: boolean;
   /** Minutes after midnight, or `null` to follow the real clock. */
   minutes: number | null;
@@ -38,8 +46,7 @@ const STORAGE_KEY = "devControls";
 const isDevControls = (value: unknown): value is DevControls =>
   isRecord(value) &&
   WEATHER_CHOICES.some((choice) => choice === value.weather) &&
-  typeof value.condition === "string" &&
-  Object.hasOwn(CONDITION_CODES, value.condition) &&
+  isCondition(value.condition) &&
   typeof value.showCity === "boolean" &&
   (value.minutes === null || typeof value.minutes === "number");
 
@@ -64,7 +71,7 @@ export function saveControls(controls: DevControls): void {
 const SAMPLE_CITY = "Toronto";
 const SAMPLE_SUNRISE_HOUR = 7;
 const SAMPLE_SUNSET_HOUR = 17;
-const STALE_AGE_MS = 2 * 60 * 60_000;
+const STALE_AGE_MS = 2 * 60 * MINUTE_MS;
 
 const atHour = (date: Date, dayOffset: number, hour: number) =>
   new Date(date.getFullYear(), date.getMonth(), date.getDate() + dayOffset, hour).getTime();

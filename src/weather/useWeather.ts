@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { chosenCity, savedForecast, savedPosition, useDeviceLocation } from "../lib/entries";
 import { readEntry, useStoredValue, writeEntry } from "../lib/storage";
+import { MINUTE_MS } from "../lib/time";
 import { fetchForecast } from "./openMeteo";
 import { requestPosition } from "./position";
 import type { Coordinates, Forecast, SavedForecast, SavedPosition } from "./types";
 
-const FORECAST_FRESH_MS = 15 * 60_000;
+const FORECAST_FRESH_MS = 15 * MINUTE_MS;
 
 export type WeatherState =
   | { status: "finding" }

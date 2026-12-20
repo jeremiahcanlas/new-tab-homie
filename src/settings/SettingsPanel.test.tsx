@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useRef, useState } from "react";
 import { describe, expect, it } from "vitest";
 import { COPY } from "../config/copy";
+import { getFocusedElement } from "../test/helpers";
 import {
   chosenCity,
   enableQuote,
@@ -92,7 +93,7 @@ describe("SettingsPanel", () => {
     ["the Close button", () => userEvent.click(screen.getByRole("button", { name: "Close" }))],
   ])("closes with %s and returns focus", async (_label, close) => {
     const dialog = await openPanel();
-    expect(dialog).toContainElement(document.activeElement as HTMLElement);
+    expect(dialog).toContainElement(getFocusedElement());
     await close();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole("button", { name: "Settings" })).toHaveFocus());

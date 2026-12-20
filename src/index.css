@@ -76,28 +76,48 @@ html body {
     @apply h-dvh overflow-y-auto transition-colors duration-700;
   }
 
+  /*
+   * One gradient for every sky; each [data-sky] only picks its three stops. public/boot.js
+   * sets data-sky on <html> and the app sets it on .sky, so both paint the same way.
+   */
+  [data-sky] {
+    background: linear-gradient(var(--sky-top), var(--sky-middle) 55%, var(--sky-bottom));
+  }
+
   [data-sky="night"] {
-    background: linear-gradient(var(--sky-night-1), var(--sky-night-2) 55%, var(--sky-night-3));
+    --sky-top: var(--sky-night-1);
+    --sky-middle: var(--sky-night-2);
+    --sky-bottom: var(--sky-night-3);
   }
-  
+
   [data-sky="dawn"] {
-    background: linear-gradient(var(--sky-dawn-1), var(--sky-dawn-2) 55%, var(--sky-dawn-3));
+    --sky-top: var(--sky-dawn-1);
+    --sky-middle: var(--sky-dawn-2);
+    --sky-bottom: var(--sky-dawn-3);
   }
-  
+
   [data-sky="day"] {
-    background: linear-gradient(var(--sky-day-1), var(--sky-day-2) 55%, var(--sky-day-3));
+    --sky-top: var(--sky-day-1);
+    --sky-middle: var(--sky-day-2);
+    --sky-bottom: var(--sky-day-3);
   }
-  
+
   [data-sky="dusk"] {
-    background: linear-gradient(var(--sky-dusk-1), var(--sky-dusk-2) 55%, var(--sky-dusk-3));
+    --sky-top: var(--sky-dusk-1);
+    --sky-middle: var(--sky-dusk-2);
+    --sky-bottom: var(--sky-dusk-3);
   }
-  
+
   [data-sky="grey-day"] {
-    background: linear-gradient(var(--sky-grey-day-1), var(--sky-grey-day-2) 55%, var(--sky-grey-day-3));
+    --sky-top: var(--sky-grey-day-1);
+    --sky-middle: var(--sky-grey-day-2);
+    --sky-bottom: var(--sky-grey-day-3);
   }
-  
+
   [data-sky="grey-night"] {
-    background: linear-gradient(var(--sky-grey-night-1), var(--sky-grey-night-2) 55%, var(--sky-grey-night-3));
+    --sky-top: var(--sky-grey-night-1);
+    --sky-middle: var(--sky-grey-night-2);
+    --sky-bottom: var(--sky-grey-night-3);
   }
 
   .page {

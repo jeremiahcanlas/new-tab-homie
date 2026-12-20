@@ -6,15 +6,13 @@ import { useNow } from "../lib/time";
 import "./dev.css";
 import { DevSelect } from "./DevSelect";
 import { chosenLanguage, LANGUAGE_CHOICES, nameLanguage, switchLanguage } from "./language";
-import { CONDITION_CODES, LIVE_CONTROLS, loadControls, saveControls, toPreview, WEATHER_CHOICES } from "./preview";
+import { CONDITIONS, LIVE_CONTROLS, loadControls, saveControls, toPreview, WEATHER_CHOICES } from "./preview";
 import type { DevControls } from "./preview";
 import { fillSampleData, resetSavedData } from "./sampleData";
 
 const MINUTES_PER_DAY = 24 * 60;
 const SLIDER_STEP_MINUTES = 15;
 const NOON = 12 * 60;
-
-const CONDITIONS = Object.keys(CONDITION_CODES) as Array<keyof typeof CONDITION_CODES>;
 
 const formatMinutes = (minutes: number) =>
   `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;

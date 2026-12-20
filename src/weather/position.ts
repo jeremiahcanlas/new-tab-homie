@@ -1,10 +1,11 @@
+import { MINUTE_MS } from "../lib/time";
 import type { Coordinates } from "./types";
 
 const POSITION_OPTIONS: PositionOptions = {
   // High accuracy waits for GPS, which most computers do not have.
   enableHighAccuracy: false,
   timeout: 15_000,
-  maximumAge: 30 * 60_000,
+  maximumAge: 30 * MINUTE_MS,
 };
 // Some systems call neither callback, and `timeout` does not cover every case.
 const WATCHDOG_MS = 20_000;

@@ -29,13 +29,13 @@ const show = (state: WeatherState, useCelsius = true) => {
 const buttonNames = () => screen.queryAllByRole("button").map((button) => button.textContent);
 
 describe("WeatherLine", () => {
-  it.each<[WeatherState["status"], string, string[]]>([
+  it.each<[Exclude<WeatherState["status"], "ready">, string, string[]]>([
     ["finding", "Finding your weather…", []],
     ["no-position", "Can't find your location.", ["Set your city", "Try again"]],
     ["no-location-chosen", "Choose a city to see the weather.", ["Set your city"]],
     ["failed", "Couldn't load the weather.", ["Try again"]],
   ])("explains the %s state", (status, message, buttons) => {
-    show({ status } as WeatherState);
+    show({ status });
     expect(screen.getByText(message)).toBeInTheDocument();
     expect(buttonNames()).toEqual(buttons);
   });
