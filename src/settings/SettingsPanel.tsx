@@ -14,6 +14,7 @@ import {
 } from "../lib/entries";
 import { useStoredValue } from "../lib/storage";
 import { CityPicker } from "./CityPicker";
+import { CreditLink } from "./CreditLink";
 import { chooseCity, setDeviceLocation } from "./locationChoice";
 import { SegmentedRow } from "./SegmentedRow";
 import { SwitchRow } from "./SwitchRow";
@@ -24,12 +25,6 @@ type SettingsPanelProps = {
   focusCity: boolean;
   returnFocusRef: RefObject<HTMLElement | null>;
 };
-
-const CreditLink = ({ name, url }: { name: string; url: string }) => (
-  <a href={url} target="_blank" rel="noopener noreferrer" className="underline">
-    {name}
-  </a>
-);
 
 export default function SettingsPanel({ open, onOpenChange, focusCity, returnFocusRef }: SettingsPanelProps) {
   const [name, setName] = useStoredValue(username);

@@ -3,11 +3,10 @@ import { useId, useState } from "react";
 import type { FocusEvent, FormEvent, KeyboardEvent } from "react";
 import { COPY } from "../config/copy";
 import { searchHistory } from "../lib/entries";
+import { nextHighlight, NOTHING_HIGHLIGHTED } from "../lib/highlight";
 import { useStoredValue } from "../lib/storage";
 import { addSearch, filterSearches, removeSearch } from "./history";
 import { runSearch } from "./runSearch";
-
-const NOTHING_HIGHLIGHTED = -1;
 
 export function SearchBar() {
   const [history, setHistory] = useStoredValue(searchHistory);
@@ -43,14 +42,10 @@ export function SearchBar() {
   const moveHighlight = (step: 1 | -1) => {
     if (!isListShown) {
       setIsOpen(true);
-      setHighlighted(step === 1 ? 0 : matches.length - 1);
+      setHighlighted(nextHighlight(NOTHING_HIGHLIGHTED, step, matches.length));
       return;
     }
-    setHighlighted((current) => {
-      // Up from the text box goes to the last entry, not the one before it.
-      if (current === NOTHING_HIGHLIGHTED && step === -1) return matches.length - 1;
-      return (current + step + matches.length) % matches.length;
-    });
+    setHighlighted((current) => nextHighlight(current, step, matches.length));
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {

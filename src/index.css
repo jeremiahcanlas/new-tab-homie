@@ -1,6 +1,19 @@
 @import "tailwindcss";
 
-:root {
+/*
+ * The one theme. `static` keeps every variable in the build, including the sky stops,
+ * which no Tailwind utility uses.
+ */
+@theme static {
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-panel: #151b38;
+  --color-sun: #ffd9a0;
+  --color-moon: #dfe6ff;
+
+  /* Translucent fills behind controls: on the sky, and on the settings panel. */
+  --color-control-on-sky: color-mix(in oklab, var(--color-black) 25%, transparent);
+  --color-control-on-panel: color-mix(in oklab, var(--color-white) 10%, transparent);
+
   /* Sky gradients, top to bottom. White text must stay readable on each stop (sky/contrast.test.ts). */
   --sky-night-1: #070b1d;
   --sky-night-2: #151d3d;
@@ -20,14 +33,6 @@
   --sky-grey-night-1: #10151c;
   --sky-grey-night-2: #222b35;
   --sky-grey-night-3: #36414c;
-}
-
-
-@theme {
-  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
-  --color-panel: #151b38;
-  --color-sun: #ffd9a0;
-  --color-moon: #dfe6ff;
 }
 
 /*
@@ -76,28 +81,48 @@ html body {
     @apply h-dvh overflow-y-auto transition-colors duration-700;
   }
 
+  /*
+   * One gradient for every sky; each [data-sky] only picks its three stops. public/boot.js
+   * sets data-sky on <html> and the app sets it on .sky, so both paint the same way.
+   */
+  [data-sky] {
+    background: linear-gradient(var(--sky-top), var(--sky-middle) 55%, var(--sky-bottom));
+  }
+
   [data-sky="night"] {
-    background: linear-gradient(var(--sky-night-1), var(--sky-night-2) 55%, var(--sky-night-3));
+    --sky-top: var(--sky-night-1);
+    --sky-middle: var(--sky-night-2);
+    --sky-bottom: var(--sky-night-3);
   }
-  
+
   [data-sky="dawn"] {
-    background: linear-gradient(var(--sky-dawn-1), var(--sky-dawn-2) 55%, var(--sky-dawn-3));
+    --sky-top: var(--sky-dawn-1);
+    --sky-middle: var(--sky-dawn-2);
+    --sky-bottom: var(--sky-dawn-3);
   }
-  
+
   [data-sky="day"] {
-    background: linear-gradient(var(--sky-day-1), var(--sky-day-2) 55%, var(--sky-day-3));
+    --sky-top: var(--sky-day-1);
+    --sky-middle: var(--sky-day-2);
+    --sky-bottom: var(--sky-day-3);
   }
-  
+
   [data-sky="dusk"] {
-    background: linear-gradient(var(--sky-dusk-1), var(--sky-dusk-2) 55%, var(--sky-dusk-3));
+    --sky-top: var(--sky-dusk-1);
+    --sky-middle: var(--sky-dusk-2);
+    --sky-bottom: var(--sky-dusk-3);
   }
-  
+
   [data-sky="grey-day"] {
-    background: linear-gradient(var(--sky-grey-day-1), var(--sky-grey-day-2) 55%, var(--sky-grey-day-3));
+    --sky-top: var(--sky-grey-day-1);
+    --sky-middle: var(--sky-grey-day-2);
+    --sky-bottom: var(--sky-grey-day-3);
   }
-  
+
   [data-sky="grey-night"] {
-    background: linear-gradient(var(--sky-grey-night-1), var(--sky-grey-night-2) 55%, var(--sky-grey-night-3));
+    --sky-top: var(--sky-grey-night-1);
+    --sky-middle: var(--sky-grey-night-2);
+    --sky-bottom: var(--sky-grey-night-3);
   }
 
   .page {
@@ -155,11 +180,11 @@ html body {
   }
 
   .chip-button {
-    @apply rounded-full bg-black/25 px-4 py-1 text-sm hover:bg-black/40;
+    @apply rounded-full bg-control-on-sky px-4 py-1 text-sm hover:bg-black/40;
   }
 
   .icon-button {
-    @apply rounded-full p-2 hover:bg-black/25;
+    @apply rounded-full p-2 hover:bg-control-on-sky;
   }
 
   .search-bar {
@@ -167,7 +192,7 @@ html body {
   }
 
   .search-field {
-    @apply flex items-center gap-2 rounded-full bg-black/25 py-1.5 pr-1.5 pl-5;
+    @apply flex items-center gap-2 rounded-full bg-control-on-sky py-1.5 pr-1.5 pl-5;
   }
 
   .search-field input {
@@ -204,7 +229,7 @@ html body {
   }
 
   .option {
-    @apply flex-1 cursor-pointer truncate rounded-lg px-3 py-2 hover:bg-white/10 aria-selected:bg-white/20;
+    @apply flex-1 cursor-pointer truncate rounded-lg px-3 py-2 hover:bg-control-on-panel aria-selected:bg-white/20;
   }
 
   .panel-overlay {
@@ -221,7 +246,7 @@ html body {
   }
 
   .panel-field {
-    @apply w-full rounded-lg bg-white/10 px-3 py-2;
+    @apply w-full rounded-lg bg-control-on-panel px-3 py-2;
   }
 
   .switch {
@@ -233,7 +258,7 @@ html body {
   }
 
   .segmented {
-    @apply flex rounded-full bg-white/10 p-0.5;
+    @apply flex rounded-full bg-control-on-panel p-0.5;
   }
 
   .segment {

@@ -5,6 +5,7 @@ import App from "./App";
 import { chosenCity, enableQuote, enableSearch, skySchedule, useDeviceLocation, username } from "./lib/entries";
 import { readEntry, writeEntry } from "./lib/storage";
 import { fetchForecast } from "./weather/openMeteo";
+import { getFocusedElement } from "./test/helpers";
 import { requestPosition } from "./weather/position";
 
 vi.mock("./weather/openMeteo", () => ({ fetchForecast: vi.fn(), searchCities: vi.fn() }));
@@ -72,7 +73,7 @@ describe("App", () => {
     render(<App />);
     await userEvent.click(screen.getByRole("button", { name: "Settings" }));
     await userEvent.click(await screen.findByRole("switch", { name: "Search bar" }));
-    expect(screen.getByRole("dialog")).toContainElement(document.activeElement as HTMLElement);
+    expect(screen.getByRole("dialog")).toContainElement(getFocusedElement());
   });
 
   it("remembers the sky for the next tab, but not a previewed one", () => {

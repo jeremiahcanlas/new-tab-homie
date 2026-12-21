@@ -1,4 +1,4 @@
-import { DAY_MS } from "../lib/time";
+import { DAY_MS, MINUTE_MS } from "../lib/time";
 
 export type SkyPhase = "night" | "dawn" | "day" | "dusk";
 
@@ -17,7 +17,7 @@ export type Daylight = {
   arcEnd?: number;
 };
 
-const TWILIGHT_MS = 45 * 60_000;
+const TWILIGHT_MS = 45 * MINUTE_MS;
 const ASSUMED_SUNRISE_HOUR = 6;
 const ASSUMED_SUNSET_HOUR = 18;
 

@@ -1,38 +1,9 @@
 import type { ReactNode } from "react";
 import { COPY } from "../config/copy";
 import { formatTime } from "../lib/time";
+import { ARC_PATH } from "./arc";
 import type { Daylight } from "./daylight";
-
-// A cubic curve in SVG units: both ends sit on the horizon (y = 60) and the top clears the date.
-const ARC = { start: [14, 60], control1: [40, -20], control2: [120, -20], end: [146, 60] } as const;
-const ARC_PATH = `M${ARC.start} C${ARC.control1} ${ARC.control2} ${ARC.end}`;
-
-const pointOnArc = (t: number) => {
-  const [x, y] = [0, 1].map(
-    (axis) =>
-      (1 - t) ** 3 * ARC.start[axis] +
-      3 * (1 - t) ** 2 * t * ARC.control1[axis] +
-      3 * (1 - t) * t ** 2 * ARC.control2[axis] +
-      t ** 3 * ARC.end[axis]
-  );
-  return { x, y };
-};
-
-// Held just short of the ends, so the sun's glow rests on the horizon instead of being cut off.
-const END_GAP = 0.02;
-
-const SunOrMoon = ({ isDaytime, progress }: { isDaytime: boolean; progress: number }) => {
-  const { x, y } = pointOnArc(Math.min(1 - END_GAP, Math.max(END_GAP, progress)));
-  return isDaytime ? (
-    <g className="fill-sun">
-      <circle cx={x} cy={y} r="4.5" opacity="0.25" />
-      <circle cx={x} cy={y} r="2.4" />
-    </g>
-  ) : (
-    // A crescent, drawn from the moon's centre.
-    <path className="fill-moon" transform={`translate(${x} ${y})`} d="M1 -2.6 A2.8 2.8 0 1 0 2.6 1 A2.2 2.2 0 1 1 1 -2.6Z" />
-  );
-};
+import { SunOrMoon } from "./SunOrMoon";
 
 type SunArcProps = {
   daylight: Daylight;

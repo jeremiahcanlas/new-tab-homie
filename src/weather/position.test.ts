@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { partialMock } from "../test/helpers";
 import { requestPosition } from "./position";
 
 const stubGeolocation = (getCurrentPosition: Geolocation["getCurrentPosition"]) =>
@@ -12,7 +13,11 @@ afterEach(() => {
 describe("requestPosition", () => {
   it("asks for a quick, low-accuracy position", async () => {
     const getCurrentPosition = vi.fn((onSuccess: PositionCallback) =>
-      onSuccess({ coords: { latitude: 43.65, longitude: -79.38 } } as GeolocationPosition)
+      onSuccess(
+        partialMock<GeolocationPosition>({
+          coords: partialMock<GeolocationCoordinates>({ latitude: 43.65, longitude: -79.38 }),
+        })
+      )
     );
     stubGeolocation(getCurrentPosition);
     await expect(requestPosition()).resolves.toEqual({ lat: 43.65, lon: -79.38 });
@@ -24,7 +29,7 @@ describe("requestPosition", () => {
   });
 
   it("rejects when the browser reports an error", async () => {
-    stubGeolocation((_onSuccess, onError) => onError?.({ message: "denied" } as GeolocationPositionError));
+    stubGeolocation((_onSuccess, onError) => onError?.(partialMock<GeolocationPositionError>({ message: "denied" })));
     await expect(requestPosition()).rejects.toThrow("denied");
   });
 
