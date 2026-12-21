@@ -1,12 +1,12 @@
 import { useEffect, useId, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { COPY } from "../config/copy";
+import { nextHighlight, NOTHING_HIGHLIGHTED } from "../lib/highlight";
 import { searchCities } from "../weather/openMeteo";
 import type { City } from "../weather/types";
 
 const SEARCH_DELAY_MS = 300;
 const MIN_QUERY_LENGTH = 2;
-const NOTHING_HIGHLIGHTED = -1;
 
 type SearchResult = { query: string; cities: City[]; hasFailed: boolean };
 
@@ -67,7 +67,7 @@ export function CityPicker({ selected, onSelect, autoFocus }: CityPickerProps) {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       const step = event.key === "ArrowDown" ? 1 : -1;
-      setHighlighted((current) => (Math.max(current, step === 1 ? -1 : 0) + step + cities.length) % cities.length);
+      setHighlighted((current) => nextHighlight(current, step, cities.length));
     } else if (event.key === "Enter" && highlightedCity) {
       event.preventDefault();
       select(highlightedCity);
