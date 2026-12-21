@@ -1,4 +1,5 @@
-# Dependabot: one weekly PR for minor and patch updates, and a separate PR for each major.
+# Dependabot: one weekly PR for minor and patch updates, one for the Vitest packages,
+# and a separate PR for each other major.
 # Template in jeremiahcanlas/dependency-watch.
 version: 2
 updates:
@@ -10,6 +11,11 @@ updates:
       time: "09:00"
       timezone: "America/New_York"
     groups:
+      # vitest pins @vitest/* to its exact version through peer dependencies, so
+      # bumping one alone can't install. Keep them in one PR, majors included.
+      # Listed first because Dependabot puts a package in the first group it matches.
+      vitest:
+        patterns: ["vitest", "@vitest/*"]
       # Minor and patch updates arrive together in one PR. Majors aren't grouped,
       # so each one gets its own PR to test and merge (or skip) on its own.
       minor-and-patch:
